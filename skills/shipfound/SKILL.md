@@ -284,7 +284,7 @@ Call them by these exact names (the host may add a prefix; see "Hosts").
 | `goals_list` | `{ siteId? }` | Goals and funnels |
 | `goals_save` | `{ siteId?, name, type, match?, valueCents?, note?, stage?, ways?, alsoCounts?, alsoSave? }` | Create a goal, or redefine one with the same name. Yours are soft; only the founder converts one to hard (references/tracking.md, section 6). In the signup or paying stage it needs `ways` (every way in from the code, each with what counts it) and `alsoCounts`, and is refused while a way has nothing counting it (references/tracking.md, "Every way in") |
 | `funnels_save` | `{ siteId?, name, steps?, strict?, windowDays?, remove? }` | Save a funnel mapped from the code (the path most visitors take from a top page to signup or payment), with its last 28 days at once (references/tracking.md, "Funnels, mapped from the code") |
-| `experiment_create` | `{ key, name, hypothesis, path, goal, variants?, mde?, site? }` | Size and start an A/B test; returns the sizing and the page code, or a refusal with the numbers |
+| `experiment_create` | `{ key, name, hypothesis, path, goal, variants?, mde?, site?, audience? }` | Size and start an A/B test (goal `stage:signup` for every way in); returns the sizing and the page code, or a refusal: the numbers, or a running test on the page that can reach the same visitors |
 | `experiment_results` | `{ key?, site? }` | Every test, or one test's table and verdict |
 | `experiment_close` | `{ key, keep, note?, site? }` | Stop a test and record the variant kept |
 | `app_add` | `{ url }` | Add the founder's iOS app from its App Store link; the public listing |
