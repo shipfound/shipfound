@@ -27,7 +27,7 @@ Input, optional:
 2. The app. If `workspace` says `product.kind` "app", this product is the app: go on. Otherwise this product is a website, and an app is either part of it or its own product (SKILL.md, "Sites and apps"):
    - Find its App Store link: the founder gave it, or look in the repo (README, the site's footer, `fastlane/metadata`); if there is none, ask the founder for it.
    - The first time, ask once, with choices: "Is <app> the same product as <site>, or its own product?" Same product (the site is the app's home page): call `app_add` with the link. Its own product: the founder adds it in the results app (Add a product, with the App Store link), and the work happens from that product: in the app's repo, `workspace` moves the session to the app once that repo is confirmed for it (SKILL.md, "The repo"); no second sign-in. If this repo is the app's, `repo_confirm` it for the app now (`product`) and carry on there. Otherwise stop here and say so in one line.
-3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28.
+3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29.
 
 ### The listing
 
@@ -55,7 +55,7 @@ Input, optional:
 ### The app's own site
 
 11. `app_site` without content shows the draft, if there is one.
-    1. Pick the pages: the home page, then one page per search people make. Choose the searches with `keyword_research` (price it first) and from the reviews' own words.
+    1. Pick the pages: the home page, then one page per search people make. Start from the searches the latest `app_keywords` check found worth aiming at (its `targets`) and the reviews' own words; `keyword_research` for more (price it first). Three or four pages are enough to start: grow adds one a week from then on (step 29).
     2. Write each page from the listing, the repo and the reviews (see the reference). Never invent numbers, quotes or features.
     3. Save the whole site with `app_site` and fix every issue it returns.
     4. Tell the founder the draft is ready: they preview it and press Publish on the App Store page of the results app. Never say it is live before they do.
@@ -316,9 +316,20 @@ Input, optional:
     6. Ship the listing as step 8 says. `record_action` with `module` ASO, `kind` PR (or STORE_LISTING once Apple released it), `meta` `{ appStoreId, step: "need", need: "<its name>", searches: [<its searches>], country, plays: ["app-one-need-listing"], before: { "<field>.<locale>": "<old text>" } }`. In the week's set, add the action's `record` too.
     7. The founder submits the version; only they do. Two weeks after Apple releases it, read the ranks for the need's searches (step 18) and the first-time downloads (`app_downloads`). The set holds the next need for four weeks, so this one is read first.
 
+### A page a week on the app's site
+
+29. Once the site is live, grow offers one new page a week (founder, Nov 29): people who search on Google or ask an AI never see the App Store first, and each page is one more search the app can be found for.
+    1. Call `app_site` for the draft and its pages' searches. If pages are written and not published yet, say so and stop there: publishing is the founder's (step 11).
+    2. Pick the search: the one the move names, when it names one. Otherwise the first of the latest `app_keywords` check's `targets` that no page answers yet; with none, a search from the reviews' own words or the need the listing aims at. Never a search the app does not answer, and never one a page already covers.
+    3. Write the page by the reference ("The app's own site"): the search in the title and headline, at least 300 words that answer it, a few FAQs.
+    4. Give it something to use when the app has content of that kind (`try`, the reference): a short set taken from the app's own content in the repo, never written for the page. Say in a section how the app goes further than the page.
+    5. Save it with `app_site` and `page` (the rest of the site stays as it is). Fix every issue it returns.
+    6. Tell the founder the page is ready: they preview it on the App Store page of the results app and press Publish. Never say it is live before they do.
+    7. `record_action` with `module` ASO, `kind` PAGE, `url` the page's address, `meta` `{ appStoreId, step: "site_page", keyword: "<the search>", plays: ["app-site-page-to-use"] }`. After 28 days read its views and App Store taps on the App Store page of the results app (and `app_downloads` `byCampaign` once the provider token is saved, step 12).
+
 ### Close
 
-29. Summarise:
+30. Summarise:
     - findings fixed and left;
     - the searches aimed at, with their verdicts, and any country opened;
     - what was staged or opened as a PR (claimed);

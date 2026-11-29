@@ -143,11 +143,17 @@ Shipfound submits the sitemap to Google and pings Bing (IndexNow) each time the 
 - Never two pages for the same search, and never a page for a search the app does not answer.
 - If there is a custom product page for that search, put its `ppid` on the page: the button then opens that page.
 
+**Something to use on the page** (`try`): a short set from the app's own content, shown right under the intro. Each item is a question or prompt with its answer a tap away; printed, the page becomes a clean sheet with the answers on their own page and the app's name at the foot.
+- 5 to 20 items is the usual size (3 at least, 40 at most). A `title` that says what it is and how many ("20 times tables questions to try"), a `note` on how to use it, and `reveal` for what the tap says when "Answer" does not fit ("Recipe", "Translation").
+- Take the items from the app itself: its question bank, its lessons, its templates, its recipes. Never write new ones for the page, and never more than a taste of what the app has.
+- Leave it out when the app has no content of that kind (a tracker, a utility): a page is still a page without it.
+- A page with `try` should say in a section how the app goes further than the page does.
+
 Rules:
 - Write from the listing, the repo and the reviews' own words. Never invent numbers, testimonials or awards.
 - Name competitors only as plain facts the founder confirms.
 - Sections are plain text: blank lines between paragraphs, `- ` for lists.
-- Re-save the whole site when anything changes; the founder publishes each version.
+- The site holds 40 pages. Add one page at a time with `page` (it leaves the rest alone; the same path replaces that page); pass the whole site as `content` only the first time or when everything changes. The founder publishes each version.
 
 ## Custom product pages
 
