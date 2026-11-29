@@ -27,7 +27,7 @@ Input, optional:
 2. The app. If `workspace` says `product.kind` "app", this product is the app: go on. Otherwise this product is a website, and an app is either part of it or its own product (SKILL.md, "Sites and apps"):
    - Find its App Store link: the founder gave it, or look in the repo (README, the site's footer, `fastlane/metadata`); if there is none, ask the founder for it.
    - The first time, ask once, with choices: "Is <app> the same product as <site>, or its own product?" Same product (the site is the app's home page): call `app_add` with the link. Its own product: the founder adds it in the results app (Add a product, with the App Store link), and the work happens from that product: in the app's repo, `workspace` moves the session to the app once that repo is confirmed for it (SKILL.md, "The repo"); no second sign-in. If this repo is the app's, `repo_confirm` it for the app now (`product`) and carry on there. Otherwise stop here and say so in one line.
-3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16.
+3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28.
 
 ### The listing
 
@@ -288,6 +288,7 @@ Input, optional:
        - `undo`: a released change cost search downloads (its `why` has the numbers, 14 days each side). Put back the name, subtitle and keyword field as they were: from `restore` when the change recorded them, else from the repo's `fastlane/metadata` history or the previous version in App Store Connect (in the founder's Chrome). Say the numbers first, then show the fields (step 4); `meta` gets `step: "undo"`, `country` and `released` from the action's `record`.
        - `audit` or `fixes`: steps 4 to 7, the fixes aimed at the latest search checks.
        - `keywords`: step 17 for that country. Then aim the listing at what it found (the next bullet) in the same sitting.
+       - `need`: step 28. The listing has nothing within reach to aim at, so the need comes before any aim.
        - `aim`: for that country's language (`locale`, or the main listing when there is none), write the name, subtitle and keyword field for the action's `searches` by the rules in the reference ("Which searches to target"): the main open search in the name or subtitle, its other words and the next searches in the keyword field, a search the app already ranks for kept where it is. Never put a competitor's name or a trademark in any field. Call `app_audit` with the new text and fix until no high finding is left.
        - `countries`: step 19, sub-step 1, and the founder picks. `country`: step 19 from sub-step 3, for that country. When the action has `keep`, the app ranks there today for those searches from its current listing: say so, and put their words in the new keyword field as well, in the language's own spelling where people type it that way, so the new listing does not lose them. Add them to the ranks tracked there (`app_ranks`).
        - `study`: a finding from the study of apps a step ahead (its `key` starts with `RESEARCH:`). Say it in a line with its `link`, so the founder can read the whole study ("Kodable and Tynker each offer a 7 day trial on the yearly plan. All of it: <link>."). On a yes, `grow_answer` yes on its `key`, then run the part of this routine its `command` names (`set`: fold it into the `aim` above; `trial`, `test`, `purchases`, `prices`, `rating` or `featuring`: that step), with what the apps do as its starting point; every `record_action` for it carries `meta.research` with the key (routines/research.md, step 6). It is not listing work, so it never holds the set back.
@@ -296,9 +297,28 @@ Input, optional:
     6. `record_action` once for each action shipped, `module` ASO, `kind` PR (or STORE_LISTING once Apple released it), `meta` the action's `record` plus `appStoreId` and `before`: every field you changed as it was, `{ "<field>.<locale>": "<old text>" }` (a new language keeps `step` "country", `country` and `locale`, and has no `before`). The week's set then counts as done, and grow offers the next one on Monday.
     7. The founder submits the version; only they do. Two weeks after Apple releases it, read the ranks (step 18) before the same words change again; the set holds that language until then by itself. The set also reads the change on App Store search, 14 days before the release against 14 after: if search downloads a day fell by 30% or more it opens with an `undo`, otherwise it says the change was kept in `reads`. The release counts from a STORE_LISTING record, or from the day `verify` saw the change live, so call `verify` once Apple releases a PR'd change.
 
+### The one need the listing can win
+
+28. A new app does not pass apps with thousands of ratings on the searches everyone names. It can be the answer to one need people search for while small apps hold it. This part finds that need and moves the whole listing to it. It runs when the last check found no search within reach, or the searches the listing aims at still do not show the app two weeks on (the week's set says which).
+    1. List 4 to 6 needs the app really serves and its listing does not name yet. A need is what someone wants done, in their words ("times tables practice", "split rent with roommates"), never a feature name. Take them from:
+       - the app's code and content: what each part lets a person do, who it is for, the level or age it is made for;
+       - `app_reviews`, in the reviewers' own words;
+       - the study of apps a step ahead (`research`), when there is one: the needs their names and subtitles say.
+       Leave out a need the app only half serves: the listing would promise what the app does not do. Follow the founder's rules (grow's notes): a need they closed is not listed.
+    2. For each need write 2 or 3 ways people would type it in that store's language, and call `app_keywords` with `needs`. Never another app's name.
+    3. Show the table it returns, in its order (the needs the listing can win first): the need, its best search, whether Apple suggests it, how many of the top 10 name it, the top apps' ratings, and its reach in plain words (references/aso.md, "Which searches to target"). Say in one line which you would pick and why. A need with no target is not one to aim at today; say why.
+    4. The founder picks one. Call `app_keywords` with `need` alone to save it. When no need has a target, say so plainly and stop: try other needs another day, or another country (step 19), never the least bad one.
+    5. Move the listing to it, in one sitting, and show everything before anything ships:
+       - the name or subtitle says the need's main search whole, and the keyword field carries its other words (step 27's `aim`, by the reference). An app outside the Kids category never says "for kids" or the like in its name, subtitle or screenshots (Apple's guideline 2.3.8): say who it is for by the need, the level or the school year.
+       - the first three screenshots' captions say the need, as a test against today's (step 13). The first three are what search results show.
+       - the app's own page gets a page for the need (step 11).
+       Never put a competitor's name or a trademark in any field. Call `app_audit` with the new text and fix until no high finding is left.
+    6. Ship the listing as step 8 says. `record_action` with `module` ASO, `kind` PR (or STORE_LISTING once Apple released it), `meta` `{ appStoreId, step: "need", need: "<its name>", searches: [<its searches>], country, plays: ["app-one-need-listing"], before: { "<field>.<locale>": "<old text>" } }`. In the week's set, add the action's `record` too.
+    7. The founder submits the version; only they do. Two weeks after Apple releases it, read the ranks for the need's searches (step 18) and the first-time downloads (`app_downloads`). The set holds the next need for four weeks, so this one is read first.
+
 ### Close
 
-28. Summarise:
+29. Summarise:
     - findings fixed and left;
     - the searches aimed at, with their verdicts, and any country opened;
     - what was staged or opened as a PR (claimed);

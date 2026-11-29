@@ -32,6 +32,16 @@ Each search gets a verdict:
 | thin | Under 5 apps answer it | Few people search it |
 | brand | One app's name | Never target it |
 
+On top of its verdict, each search has its `reach` for this app today, and only `target` is one to aim the listing at:
+
+| Reach | Means | What to do |
+|---|---|---|
+| target | Open or a gap, Apple suggests it as people type, and the apps on it are small, or the app is no longer small itself | Aim here |
+| quiet | Open or a gap, but Apple suggests it to nobody | Leave it: few people type it, however empty it looks |
+| big | A gap held by apps with far more ratings, while the app has under 1,000 itself | Leave it for now: naming it does not pass them yet |
+
+- A check with no target has nothing to aim the listing at. Find the need the app can win instead (the routine's `need` part), never the least bad search.
+- `named` on a search: the app's own name and subtitle already carry its words and it is not on the first page. More of the same words will not fix that. Say it, and search the app by its exact name in that store: if it does not show for its own name either, the founder writes to Apple Developer Support about its place in search.
 - Put the main open search whole in the name or subtitle. Apple weighs those most.
 - Spread the next searches' words through the keyword field. Apple combines the words, so `robot` in the subtitle plus `game` in the keyword field matches "robot game".
 - The same search is popular in one country and not another. Check each storefront the app sells in on its own.
