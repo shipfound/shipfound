@@ -26,7 +26,7 @@ Each search gets a verdict:
 |---|---|---|
 | open | Few of the top 10 name it, and the top apps are small | Aim here first |
 | gap | Few name it, but the top apps are big | Next: naming it still beats apps that do not |
-| weak | Many name it, but the top apps are small | Worth a place in the keyword field |
+| weak | Many name it, but the top apps are small | A target when Apple suggests it; otherwise worth a place in the keyword field |
 | yours | The app is in the top 10 already | Keep its words where they are |
 | crowded | Many name it, big apps hold it | Leave it, unless it is the app's whole category |
 | thin | Under 5 apps answer it | Few people search it |
@@ -36,7 +36,7 @@ On top of its verdict, each search has its `reach` for this app today, and only 
 
 | Reach | Means | What to do |
 |---|---|---|
-| target | Open or a gap, Apple suggests it as people type, and the apps on it are small, or the app is no longer small itself | Aim here |
+| target | Apple suggests it as people type and it is within reach: open, or weak (many name it, all small), or a gap once the app is no longer small itself | Aim here: open first, then weak |
 | quiet | Open or a gap, but Apple suggests it to nobody | Leave it: few people type it, however empty it looks |
 | big | A gap held by apps with far more ratings, while the app has under 1,000 itself | Leave it for now: naming it does not pass them yet |
 
