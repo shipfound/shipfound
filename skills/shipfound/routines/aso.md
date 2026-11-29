@@ -327,6 +327,12 @@ Input, optional:
     4. Give it something to use when the app has content of that kind (`try`, the reference): a short set taken from the app's own content in the repo, never written for the page. Say in a section how the app goes further than the page.
     5. Save it with `app_site` and `page` (the rest of the site stays as it is). Fix every issue it returns.
     6. Tell the founder the page is ready: they preview it on the App Store page of the results app and press Publish. Never say it is live before they do.
+       - Started as `page compare`, the page compares the apps people choose between for one need, the founder's app among them. People ask Google and AI assistants which app to use, and the answer is put together from pages like this.
+         - The need is the one the move names; otherwise the listing's picked need or the first of the latest check's `targets`. The page's `keyword` is "best <need> apps", and that goes in the title and headline.
+         - Pick 3 to 5 other apps: the ones on top of the App Store search for that need (the check's `top` lists, or the study of apps a step ahead). Read each one's public App Store page and take only what it shows: its name, what it says it does, its price and in-app purchases, its rating and how many ratings, the devices it runs on. Never a claim about another app that its own page does not show, and never a judgement of its quality.
+         - Say plainly who each app is the better pick for, the founder's app included, and where another app is the better pick than theirs. A page that only praises its maker is not cited and is not believed.
+         - Write it as sections (one per app, then how to choose) and a few FAQs. Other apps' names are plain facts here; they never go in the App Store listing's own fields.
+         - Show the founder every line about another app and wait for their yes before saving. Then steps 5 to 7 as for any page, with `keyword` the "best <need> apps" search and no `plays`.
     7. `record_action` with `module` ASO, `kind` PAGE, `url` the page's address, `meta` `{ appStoreId, step: "site_page", keyword: "<the search>", plays: ["app-site-page-to-use"] }`. After 28 days read its views and App Store taps on the App Store page of the results app (and `app_downloads` `byCampaign` once the provider token is saved, step 12).
 
 ### Close
