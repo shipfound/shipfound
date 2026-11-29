@@ -6,7 +6,7 @@ A feature is told from the problem it solves: what was hard for the people using
 
 The long form is a flagship X Article: the story of one source told in full, with a designed cover and images of the real product, at most one every 14 days ("The X Article", below). Articles need X Premium; on an account without it the same story goes out as an X thread.
 
-Input: a source key from grow (`milestone:...`, `launch:...`, `feature:...`, `tool:...`, `skill:...`, `repo:...`), `article` with or without a source key for the long form, `voice` to learn their voice again, or nothing (then the first source, or what the founder tells you happened).
+Input: a source key from grow (`milestone:...`, `launch:...`, `feature:...`, `tool:...`, `skill:...`, `repo:...`), `article` with or without a source key for the long form, `app <slot id>` for a post about an iOS app in a community that takes one ("A post about the app", below), `voice` to learn their voice again, or nothing (then the first source, or what the founder tells you happened).
 
 ## Hard lines here
 
@@ -60,6 +60,28 @@ How every post and reply Shipfound helps write is built (notes, reach replies, i
 2. **The story.** Two to three full versions for the angle they picked, built only from their facts (their numbers, what shipped, what failed) and their own past posts' words, each shown whole (Claude Code: an option's `preview`), each with one line marked **[your sentence]**. "Other" always lets them write the whole thing instead. Vary the options per founder and per post: never a fixed skeleton Reddit can see across accounts.
 3. **Their sentence.** Ask for the line at **[your sentence]** in their own words, about anything true for them: a feeling, something they tried, a detail only they know. It is required: nothing is filled in without it. When they type more (their own ending, a line rewritten), use theirs as written.
 4. **Check.** `writing_check` with the final text, their sentence, the picked options, kind and platform. Say each flag in one line with its words and why, and ask; they change it or keep it. Never rewrite a flag yourself.
+
+## A post about the app
+
+For an iOS app, grow offers one community a week that takes a post or a comment about the maker's own app (`app <slot id>`). Most communities where an app's buyers talk bar this outright, so the slots are few and each has its own terms. Breaking one costs the founder's account, not Shipfound's.
+
+1. Call `notes_context` and read `appCommunities`: `slots` (each with its `subreddit`, `kind`, whether it is a `post` or a `comment`, the `slot`, `how` its rules say to use it, its `state` and `why`, who reads it and the `penalty`), and `barred`.
+2. **Never draft for a barred community**, and say why when the founder asks for one. The founder's own closed subreddits are already left out.
+3. Take the slot in the input, else the first `open` one. Say in two lines where it goes and on what terms, in plain words.
+   - `state` "wait": say what its rules ask for that the account or the app does not have yet, and stop. Never suggest ways to raise karma.
+   - `state` "check": something its rules ask for is not known, or part of its rules could not be read. Claude cannot open Reddit, so ask the founder to open the community's rules (and the wiki or pinned thread they point to) in their browser and paste them. Read them. If they do not allow this post for this account today, or the founder would rather not, stop there.
+   - Every slot: its rules were read on the date it gives. Ask the founder to glance at the rules and the current thread before posting; a rule that changed wins over this file.
+   - A weekday slot: draft now, and say which day it may go up and in which time zone its rule names.
+4. Write it by the slot's kind, in the founder's own voice (step 4 of the procedure above), as the app's maker, said plainly in the first lines:
+   - **launch:** what the app does and for whom, what is free and what is paid, one honest thing it does not do yet, and the App Store link once. No superlatives, no "check it out".
+   - **feedback:** what you want feedback on, in one question, and how to try it.
+   - **deal:** only when the founder has made the offer real in App Store Connect first (the price or the offer anyone can take, for as long as the post says). The title in the format the community asks for, the original price and the deal, when it ends. Never a code where its rules bar codes, and never anything asked in return (no "comment for a code", no upvotes).
+   - **story:** something that helps the people there, from the founder's own experience, with the app named once as theirs. If it reads as a pitch, it is one: cut it or do not post.
+   - A comment in a thread is 3 to 6 lines. A post follows the title format and flair its rules ask for.
+   - Real numbers only, and the founder decides which are shared. Never written to look like a user's recommendation, and never from another account.
+5. Run `writing_check` on it and build it pick by pick ("Pick by pick", below): one sentence must be the founder's own.
+6. Hand it over: the text, the title when it is a post, the exact thread or submit page to open, and the day it may go up. They post it.
+7. When they give the link, `record_action` with `module` COMMUNITIES, `kind` POST, `url` the post or comment, `meta` `{ type: "app_post", slot: "<slot id>", subreddit }`. Grow then leaves that slot alone for as long as its rules ask.
 
 ## The X Article
 
