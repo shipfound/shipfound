@@ -69,6 +69,7 @@ Input, optional:
     - Never ask for the key in chat.
     - Once connected, `app_metadata` reads everything and `app_downloads` gives downloads by source.
     - For trial and subscription starts, the founder also pastes the account's vendor number on the same page (App Store Connect shows it on Payments and Financial Reports). Then `app_downloads` says how many people started a free trial or a subscription after the download, and how many became paid, whatever the app uses for subscriptions.
+    - For downloads by link, the founder pastes the provider token in the app's site settings in the results app: the number after `pt=` in any campaign link App Store Connect makes (the app's App Analytics, Acquisition, Campaigns, Generate Campaign Link). Open that page in their Chrome and read the number with them when they want; they paste and save it. From then on every App Store link on the app's page, its posts and its listings carries its own campaign, and `app_downloads` gives the downloads per campaign (`byCampaign`). Without it they all read as one "web referrer".
 
 ### A screenshot A/B test
 
