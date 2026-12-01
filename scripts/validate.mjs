@@ -63,6 +63,7 @@ const TOOLS = {
   giveaway_mark: 0,
   ideas_skip: 0,
   ideas_check: 0,
+  product_read: 0,
   ideas_replies: 0,
   ideas_replies_find: 140, // nothing when the run writes no drafts
   drop_threads_find: 140, // nothing when the run writes no drafts
