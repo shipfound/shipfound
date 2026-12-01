@@ -2,7 +2,7 @@
   "mcpServers": {
     "shipfound": {
       "type": "http",
-      "url": "https://api.shipfound.co/mcp?v=0.3.130"
+      "url": "https://api.shipfound.co/mcp?v=0.3.131"
     }
   }
 }
