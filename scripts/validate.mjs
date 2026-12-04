@@ -239,6 +239,8 @@ const NOT_TOOLS = new Set([
   // content types (content_brief, check_content)
   "answer_page",
   "glossary_term",
+  "category_page",
+  "help_doc",
   // boost_results verdicts and fields
   "too_early",
   "no_clear_winner",
