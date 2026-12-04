@@ -13,6 +13,8 @@ Use these values for `type` in `content_brief` and `check_content`:
 | `comparison` | "<Product> vs <Competitor>": a fair table and when to pick each | 900 to 1,400 words |
 | `alternatives` | "<Competitor> alternatives": a short, honest list including the product | 900 to 1,400 words |
 | `article` | A blog post on a topic the brief picks | 1,500 to 2,200 words |
+| `category_page` | "<Category> for <who> \| <Brand>": the H1 is the category in the buyer's words, the first sentence "<Brand> is a <category> for <who>", a table of what is included and the price, the trial, an FAQ; linked from the footer | 700 to 1,200 words |
+| `help_doc` | "How to <task> with <product>": the answer in two sentences, then numbered steps with the product's own screen and button names, one task a page | 300 to 800 words |
 
 The lengths are what `check_content` gates on. A **listicle** ("Best <category> tools", "Best <category> tools for <segment>") is an `article`: a ranked list of real products with what each is best for, a comparison table, and the product in it on its merits, never at the top by default. Every claim about another product comes from its own public pages. Record it with `meta.type` `listicle`.
 

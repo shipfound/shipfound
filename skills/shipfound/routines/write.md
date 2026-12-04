@@ -1,6 +1,6 @@
 # Routine: write
 
-Write one content page (glossary term, answer page, comparison, alternatives, listicle, blog post) in the founder's stack, gate it, and open a PR.
+Write one content page (glossary term, answer page, comparison, alternatives, listicle, blog post, category page, help page) in the founder's stack, gate it, and open a PR.
 
 Follow [../references/content.md](../references/content.md) and [../references/pr-conventions.md](../references/pr-conventions.md).
 
@@ -9,7 +9,7 @@ Input: the page type, then an optional topic. The Content page of the results ap
 ## Procedure
 
 1. Call `workspace` with `repo` and `access`. Run the framework gate (SKILL.md); stop for unsupported stacks.
-2. Type: one of `glossary_term`, `answer_page`, `comparison`, `alternatives`, `article` (the values `content_brief` and `check_content` take). A listicle ("Best X tools") is an `article` written as a ranked list: say so to the founder. If the founder gave no type, ask, or point them to the Content page.
+2. Type: one of `glossary_term`, `answer_page`, `comparison`, `alternatives`, `article`, `category_page`, `help_doc` (the values `content_brief` and `check_content` take). A help page's steps come from the product's code: its screens and buttons, named as the product shows them. A listicle ("Best X tools") is an `article` written as a ranked list: say so to the founder. If the founder gave no type, ask, or point them to the Content page.
 3. Topic: what the founder gave after the type. If there is none, point them to the Content page in the results app, or call `plan` and take the top CONTENT item, and confirm it with the founder in one line.
    Before anything that costs money, check it is not written already: `shipped` (module CONTENT), the repo's content folder and the live sitemap. A page on the same topic in other words counts. If one exists, say so and where, `record_action` it if `shipped` does not have it (module CONTENT, kind PAGE, `liveUrl` the page, `meta: { type, topic }`), and stop, so it is not offered again.
 4. If the founder has no keyword in mind and wants one, offer `keyword_research` with `{ topic }` at $0.06. Only on a yes. Its `ideas` are more searches around the topic: offer a `winnable` one with real searches (a young site can reach the top 10 for it) before a harder one with more.

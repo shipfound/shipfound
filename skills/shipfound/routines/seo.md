@@ -37,10 +37,12 @@ Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (st
    - answer the searches it lost, in sections of their own;
    - keep the URL and what still works.
 8. **New page** (`new_page`). Write it with the write routine (routines/write.md): the search is the keyword, the type is the one the top results are (an answer, a comparison, a glossary term). It gets a page of its own because the page Google shows for it today is about something else.
+   **Help page** (step `help_doc`): a "how to" search about using the product. Write it as `help_doc`, titled as the question, with the steps read from the code.
 9. **Site fixes** (`site_fixes`). Fix what the crawl found, in the code: a noindex or canonical that is a mistake, titles (too long, shared, the best search not at the start), missing or doubled H1s, links that lead nowhere. For a thin page: expand it, merge it into the page on the same subject, or noindex it; ask the founder which. For slow pages: the largest image, fonts and scripts on the first screen.
 10. **Pages AI answers lean on** (`aeo_pages`).
     - A "what is <product>" page: what it is, for whom, what it does and costs, in plain sentences an assistant can quote.
     - An AI info page for assistants: the same facts, the limits, and an honest comparison. Link it from the footer and from llms.txt.
+    - A category page (`category_page`), when no page's H1 names what buyers call the product: the action's `topic` is the title, the price and the trial are on it, and the footer links to it.
     - Facts only from the site and the repo; every number linked to where it comes from.
 11. **AI answers lost** (`lost_prompts`). By the gap `seo_set` names:
     - decision: a comparison or proof page for that question (routines/write.md, comparison);
