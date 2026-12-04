@@ -19,6 +19,7 @@ Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (st
    4. Call `seo_read` with them as `rows` and `prev`.
    - When the site has no Search Console property, or the founder's Google account has no access to it, say so and carry on with steps 3 and 4: the crawl and the AI answers still make a set.
    - **Bing**: read with the key when Bing is connected. When it is not connected, offer `bing_connect` once (Bing Webmaster Tools, Settings, API access): ChatGPT search reads Bing's results.
+   - **Bing AI Performance**: in the founder's Chrome, open Bing Webmaster Tools, the site, AI Performance, and read the searches that bring AI assistants (Copilot and others) to the site, with the pages they cite. Use them in this week's work: a cited page gets its search in the rewrite (step 5), and a search with no page of its own is a new page (step 8).
 3. Call `seo_crawl`. It reads every page in the sitemap, the most shown first.
 
 ### This week's set
