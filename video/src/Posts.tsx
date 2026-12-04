@@ -1,7 +1,9 @@
 import React from "react";
-import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Freeze, Sequence, interpolate, useCurrentFrame } from "remotion";
+import { SpecProvider } from "./Clip";
 import { Static } from "./Static";
-import { B, FPS, FontsReady, Logo, fonts, headingWeight, sec } from "./kit";
+import { B, FPS, FontsReady, Logo, STAGE, fonts, headingWeight, sec } from "./kit";
+import { scenes } from "./scenes";
 
 // The week's social posts (skills/shipfound/routines/posts.md), 9:16. A post
 // is a list of frames; each frame is one slide of a photo post and one beat
@@ -25,6 +27,10 @@ import { B, FPS, FontsReady, Logo, fonts, headingWeight, sec } from "./kit";
 // - xpost:       the founder's own X post as a card
 // - answer:      an AI assistant's answer, the names it gives marked
 // - sheet:       a spreadsheet, one row marked
+// - walloftext:  a long take, dense text over the product's screen, made to loop
+// - impossible:  "🤷: <claim> is impossible", the proof on the screens after it
+// - game:        the product's screen playing, the stakes in quotes on top
+// - countdown:   a big timer running out over the product's screen, pt. 1, pt. 2
 
 export const W = 1080;
 export const H = 1920;
@@ -51,7 +57,14 @@ export type Frame =
   | { kind: "guess"; question: string; a: string; b: string; label?: string; winner?: "a" | "b"; result?: string; seconds?: number }
   | { kind: "xpost"; name: string; handle: string; post: string; time?: string; stats?: { replies?: string; reposts?: string; likes?: string; views?: string }; avatar?: "logo" | "initial"; text?: string; seconds?: number }
   | { kind: "answer"; engine?: string; question: string; answer: string; names?: string[]; us?: string; text?: string; seconds?: number }
-  | { kind: "sheet"; title: string; columns: string[]; rows: string[][]; mark?: number; text?: string; seconds?: number };
+  | { kind: "sheet"; title: string; columns: string[]; rows: string[][]; mark?: number; text?: string; seconds?: number }
+  /** `title` is the hook, the bold first line; `take` the rest, 80 to 150 words; `scene` the product's screen behind it. */
+  | { kind: "walloftext"; title: string; take: string; scene?: string; at?: number; seconds?: number }
+  /** Rendered "🤷: <claim> is impossible". */
+  | { kind: "impossible"; claim: string; sub?: string; seconds?: number }
+  | { kind: "game"; stakes: string; scene: string; at?: number; seconds?: number }
+  /** The timer runs from the frame's seconds to zero; `part` is the series' number. */
+  | { kind: "countdown"; text: string; part?: number; scene: string; at?: number; seconds?: number };
 
 export interface PostSpec {
   n: number;
@@ -60,7 +73,7 @@ export interface PostSpec {
   frames: Frame[];
 }
 
-const SECONDS: Partial<Record<Frame["kind"], number>> = { notes: 4, chat: 4, versus: 4, tier: 5, beforeafter: 4, lockscreen: 3.5, calendar: 4, guess: 3.5, xpost: 3.5, answer: 5, sheet: 4 };
+const SECONDS: Partial<Record<Frame["kind"], number>> = { notes: 4, chat: 4, versus: 4, tier: 5, beforeafter: 4, lockscreen: 3.5, calendar: 4, guess: 3.5, xpost: 3.5, answer: 5, sheet: 4, walloftext: 7, impossible: 3, game: 8, countdown: 10 };
 export const secondsOf = (f: Frame) => f.seconds ?? SECONDS[f.kind] ?? BEAT;
 export const postFrames = (p: PostSpec) => p.frames.reduce((n, f) => n + sec(secondsOf(f)), 0);
 /** The frame a still of frame i is taken at: its middle, once its text has landed. */
@@ -73,8 +86,12 @@ export function checkPost(p: PostSpec): string[] {
   if (!p.frames.length) out.push(`post ${p.n}: no frames`);
   if (p.frames.length > 10) out.push(`post ${p.n}: ${p.frames.length} frames; 10 at most`);
   const first = p.frames[0];
-  const hook = first ? ("text" in first && first.text) || ("title" in first && first.title) || ("headline" in first && first.headline) || ("question" in first && first.question) || "" : "";
+  const hook = first ? ("text" in first && first.text) || ("title" in first && first.title) || ("headline" in first && first.headline) || ("question" in first && first.question) || ("claim" in first && `🤷: ${first.claim} is impossible`) || ("stakes" in first && first.stakes) || "" : "";
   if (words(String(hook)) > 12) out.push(`post ${p.n}: the hook "${hook}" is over 12 words`);
+  for (const [i, f] of p.frames.entries()) {
+    if ("scene" in f && f.scene && !scenes[f.scene]) out.push(`post ${p.n} frame ${i + 1}: scene "${f.scene}" is not registered in src/scenes/index.ts`);
+    if (f.kind === "walloftext" && words(f.take) < 60) out.push(`post ${p.n} frame ${i + 1}: the take is ${words(f.take)} words; 80 or more, so it cannot be read before the loop`);
+  }
   if (postFrames(p) > sec(60)) out.push(`post ${p.n}: over 60 seconds`);
   return out;
 }
@@ -541,6 +558,80 @@ const Sheet: React.FC<{ f: Extract<Frame, { kind: "sheet" }> }> = ({ f }) => {
   );
 };
 
+// ─── Frames over the product's own screen ──────────────
+
+/** One of the product's kit scenes (src/scenes) at a width: playing from `at` seconds, or held there with `still`. */
+const SceneView: React.FC<{ scene: string; at?: number; width: number; still?: boolean; radius?: number }> = ({ scene, at = 0, width, still, radius = 28 }) => {
+  const Screen = scenes[scene];
+  if (!Screen) throw new Error(`posts.json names scene "${scene}", which src/scenes/index.ts does not register`);
+  const k = width / STAGE.w;
+  return (
+    <SpecProvider cut="1">
+      <div style={{ position: "relative", width: STAGE.w * k, height: STAGE.h * k, borderRadius: radius, overflow: "hidden", flexShrink: 0, boxShadow: "0 30px 80px rgba(0,0,0,0.45)" }}>
+        <div style={{ position: "absolute", left: 0, top: 0, width: STAGE.w, height: STAGE.h, transform: `scale(${k})`, transformOrigin: "0 0", overflow: "hidden" }}>
+          {still ? (
+            <Freeze frame={sec(at)}>
+              <Screen />
+            </Freeze>
+          ) : (
+            <Sequence from={-sec(at)} layout="none">
+              <Screen />
+            </Sequence>
+          )}
+        </div>
+      </div>
+    </SpecProvider>
+  );
+};
+
+/** A long take set dense over the product's screen: too much to finish in one pass, so it loops. */
+const WallOfText: React.FC<{ f: Extract<Frame, { kind: "walloftext" }> }> = ({ f }) => (
+  <AbsoluteFill style={{ backgroundColor: "#0d0d0d", fontFamily: SYS }}>
+    {f.scene ? (
+      <AbsoluteFill style={{ alignItems: "center", justifyContent: "center", opacity: 0.35 }}>
+        <SceneView scene={f.scene} at={f.at} width={W * 1.5} radius={0} />
+      </AbsoluteFill>
+    ) : null}
+    <AbsoluteFill style={{ padding: `${SAFE}px 64px`, justifyContent: "center", color: "#fff", textShadow: "0 2px 8px rgba(0,0,0,0.85)" }}>
+      <div style={{ fontSize: 50, fontWeight: 800, lineHeight: 1.2, marginBottom: 26 }}>{f.title}</div>
+      <div style={{ fontSize: 38, fontWeight: 500, lineHeight: 1.36, whiteSpace: "pre-line" }}>{f.take}</div>
+    </AbsoluteFill>
+  </AbsoluteFill>
+);
+
+/** The doubt, the way TikTok's text tool draws it, before the screens that prove it wrong. */
+const Impossible: React.FC<{ f: Extract<Frame, { kind: "impossible" }> }> = ({ f }) => (
+  <AbsoluteFill style={{ backgroundColor: "#0d0d0d", alignItems: "center", justifyContent: "center", padding: `${SAFE}px 60px`, gap: 44 }}>
+    <BoxText text={`🤷: ${f.claim} is impossible`} size={68} />
+    {f.sub ? <div style={{ fontFamily: SYS, fontSize: 44, lineHeight: 1.3, color: "#b8b8b4", textAlign: "center" }}>{f.sub}</div> : null}
+  </AbsoluteFill>
+);
+
+/** The product's screen is the post; the stakes sit on top in quotes. */
+const Game: React.FC<{ f: Extract<Frame, { kind: "game" }> }> = ({ f }) => (
+  <AbsoluteFill style={{ backgroundColor: "#0d0d0d", alignItems: "center", justifyContent: "center", gap: 60, padding: `${SAFE}px 0` }}>
+    <BoxText text={`“${f.stakes.replace(/^["“]|["”]$/g, "")}”`} size={60} />
+    <SceneView scene={f.scene} at={f.at} width={W - 40} />
+  </AbsoluteFill>
+);
+
+const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+
+/** A timer running out over the product being used: the hook and its part on top, the time left big. */
+const Countdown: React.FC<{ f: Extract<Frame, { kind: "countdown" }> }> = ({ f }) => {
+  const frame = useCurrentFrame();
+  const total = secondsOf(f);
+  const left = Math.max(0, total - frame / FPS);
+  const last = left <= 3;
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#0d0d0d", alignItems: "center", justifyContent: "center", gap: 46, padding: `${SAFE}px 0`, fontFamily: SYS }}>
+      <BoxText text={f.part ? `${f.text} pt. ${f.part}` : f.text} size={54} />
+      <div style={{ fontSize: 150, fontWeight: 800, fontVariantNumeric: "tabular-nums", letterSpacing: -2, color: last ? "#ff453a" : "#fff", background: "rgba(255,255,255,0.08)", borderRadius: 30, padding: "6px 40px" }}>{clock(left)}</div>
+      <SceneView scene={f.scene} at={f.at} width={W - 40} />
+    </AbsoluteFill>
+  );
+};
+
 const FrameView: React.FC<{ f: Frame }> = ({ f }) => {
   switch (f.kind) {
     case "title":
@@ -571,6 +662,14 @@ const FrameView: React.FC<{ f: Frame }> = ({ f }) => {
       return <Answer f={f} />;
     case "sheet":
       return <Sheet f={f} />;
+    case "walloftext":
+      return <WallOfText f={f} />;
+    case "impossible":
+      return <Impossible f={f} />;
+    case "game":
+      return <Game f={f} />;
+    case "countdown":
+      return <Countdown f={f} />;
   }
 };
 

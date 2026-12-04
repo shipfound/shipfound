@@ -24,7 +24,7 @@ const arg = (name) => {
 const FPS = 30;
 const BEAT = 2.5;
 // The same seconds as src/Posts.tsx.
-const SECONDS = { notes: 4, chat: 4, versus: 4, tier: 5, beforeafter: 4, lockscreen: 3.5, calendar: 4, guess: 3.5, xpost: 3.5, answer: 5, sheet: 4 };
+const SECONDS = { notes: 4, chat: 4, versus: 4, tier: 5, beforeafter: 4, lockscreen: 3.5, calendar: 4, guess: 3.5, xpost: 3.5, answer: 5, sheet: 4, walloftext: 7, impossible: 3, game: 8, countdown: 10 };
 const KINDS = ["title", "screen", "inbox", ...Object.keys(SECONDS)];
 const secondsOf = (f) => f.seconds ?? SECONDS[f.kind] ?? BEAT;
 const frames = (f) => Math.round(secondsOf(f) * FPS);
