@@ -9,7 +9,7 @@ Input: an optional theme or URL, `rankings` (the searches the site almost wins, 
 ## Procedure
 
 1. Call `workspace` with `repo` and `access`. If there is no audit, run the repo and hosting checks from access-audit.md first (local, free).
-2. **Find where the pages are made** (SKILL.md): the quick hints, else the trace from the live page to its files, in any stack. If the audit has the repo red or `framework` "other" and the trace finds the files, record the repo area again first (`record_access` with `merge: true`). If nothing matches, say which strings you searched for and the way forward (SKILL.md, "Nothing matched"), and stop. If `git status` shows uncommitted work, ask before branching.
+2. **Find where the pages are made** (SKILL.md): the quick hints, else the trace from the live page to its files, in any stack. If the audit has the repo red or `framework` "other" and the trace finds the files, record the repo area again first (`record_access` with `merge: true`). If nothing matches, say which strings you searched for and the way forward (SKILL.md, "Nothing matched"), and stop. If `git status` shows uncommitted work, ask before branching. No git in the folder, or the code is somewhere else: SKILL.md, "The repo".
 3. **Tracking first.** If `workspace` shows tracking not installed and the repo has no Shipfound script:
    1. Call `tracking_install` with `{ domain, framework }` (free). Tell the founder to store the secret now and where to set `SHIPFOUND_SITE_KEY` and `SHIPFOUND_SECRET` for their host. Never commit the secret.
    2. On branch `shipfound/tracking`: add the script tag and the crawler beacon for the stack (tracking.md, section 3). Build. Open the PR. Call `record_action` with `module` TRACKING, `kind` PR.

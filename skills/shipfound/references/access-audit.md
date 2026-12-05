@@ -28,7 +28,7 @@ Local reads only.
 - **Branch protection**: `gh api repos/{owner}/{repo}/branches/{default}/protection` (404 means none; 403 means you cannot tell).
 - **Other analytics** (also used by Tracking): grep for `googletagmanager`, `gtag(`, `plausible`, `posthog`, `umami`, `fathom`, `@vercel/analytics`.
 
-Status: green when the trace found the files that make the pages and you can push a branch. Amber when found but you cannot push, or there is no git remote, or when nothing matched (the fix says the way forward: the builder's dashboard, or which repo builds the site). Red only when there is no repo at all to read.
+Status: green when the trace found the files that make the pages and you can push a branch. Amber when found but you cannot push, or there is no git remote, or when nothing matched (the fix says the way forward: the builder's dashboard, or which repo builds the site). Red only when there is no repo at all to read. With no repo, the fix is always the way to one: "Start git in the site's folder" (a folder with no git), "Open the site's repo here, or connect GitHub in Settings" (the code is elsewhere), or "Changes go in <builder>'s dashboard" (a site builder).
 
 Fill the top-level `repo` object too:
 
