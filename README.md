@@ -106,7 +106,7 @@ You need two: `/shipfound:audit` on day 1, then `/shipfound:grow` every day afte
 | `/shipfound:boost` | "Boost this post on X", "Run a Facebook ad", "Run a Reddit ad", "Run a TikTok ad" | A small paid test of your messages on X (your own posts), Meta, Reddit or TikTok (ads written for it). Your agent checks the ad account, puts the platform's pixel on your site through Shipfound's script (nothing to deploy), fills Ads Manager, and you press Launch; read on clicks and traced to signups. Your money, never spent without your yes |
 | `/shipfound:aso` | "Fix our App Store listing" | Your iOS app: a free listing audit, then fixes and new languages (as a PR, or staged in your next version), a to-do list from your reviews, its own site on shipfound.site, screenshot A/B tests, custom product pages and Apple Ads proposals you approve, each change verified once live |
 
-Supported stacks for pull requests: Next.js, Astro, Nuxt, SvelteKit, Hugo and plain HTML. Other stacks get the audit, indexing and analytics, and no code changes.
+Pull requests go into any site whose pages come from code in the repo: Next.js, Astro, Nuxt, SvelteKit, Hugo and plain HTML by name, and any other server or app (Express, PHP, Rails, Django, a Vite app) once the agent has traced the live page to the files that make it. Site builders (Webflow, Framer, WordPress, Wix) get each change as the setting to change in their dashboard.
 
 ## What it never does
 
@@ -143,7 +143,7 @@ skills/shipfound/routines/        one procedure per routine (audit, fix, write, 
 skills/shipfound/references/      audit, fixes, content, tracking, verification, PR playbooks
 skills/shipfound/agents/          Codex skill metadata
 commands/                         the /shipfound:* commands (Claude Code), each starts a routine
-snippets/                         crawler beacons for Astro, Nuxt, SvelteKit, Vercel, Netlify, Cloudflare, nginx and Caddy
+snippets/                         crawler beacons for Astro, Nuxt, SvelteKit, Node servers, Vercel, Netlify, Cloudflare, nginx and Caddy
 assets/icon.svg                   plugin icon
 AGENTS.md, docs/codex.md          Codex with the MCP server only
 scripts/validate.mjs              checks this repo (node scripts/validate.mjs)

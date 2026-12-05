@@ -637,7 +637,7 @@ const crawlers = existsSync(crawlersFile) ? readJson(crawlersFile) : (fail(crawl
 const tokens = crawlers?.crawlers?.map((c) => c.match) ?? [];
 const snippetDir = join(ROOT, "snippets");
 const snippets = existsSync(snippetDir) ? readdirSync(snippetDir).filter((f) => /\.(ts|js|mjs)$/.test(f)) : [];
-for (const name of ["astro-middleware.ts", "nuxt-server-middleware.ts", "sveltekit-hooks.server.ts", "cloudflare-worker.js", "log-shipper.mjs"]) {
+for (const name of ["astro-middleware.ts", "nuxt-server-middleware.ts", "sveltekit-hooks.server.ts", "node-server-middleware.mjs", "cloudflare-worker.js", "log-shipper.mjs"]) {
   if (!snippets.includes(name)) fail(snippetDir, `missing snippet ${name}`);
 }
 for (const f of snippets) {

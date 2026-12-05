@@ -9,7 +9,7 @@ Tracking and analytics are free (100k events a month; past that $2 per 100k from
 
 ## 1. tracking_install
 
-Call `tracking_install` with `{ domain, framework, identityMode? }`. `framework` is the one from the audit (nextjs, astro, nuxt, sveltekit, hugo, html). Leave `identityMode` out for cookieless; pass "attribution" only when the founder asked for it (see Identity modes).
+Call `tracking_install` with `{ domain, framework, identityMode? }`. `framework` is the one from the audit (nextjs, astro, nuxt, sveltekit, hugo, html, server, spa, ...). Leave `identityMode` out for cookieless; pass "attribution" only when the founder asked for it (see Identity modes).
 
 It returns the site key (`sf_...`, public), the site secret (`sfs_...`, **shown only the first time**), the script tag, the crawler snippet for the stack, and creates the default goals.
 
@@ -35,6 +35,8 @@ The secret:
 | SvelteKit | `src/app.html` inside `<head>` |
 | Hugo | The head partial (overridden in `layouts/`, not inside `themes/`) |
 | Plain HTML | Every page's `<head>` |
+| Server-rendered (any language) | The shared layout or template that writes `<head>` (`repo.pagesAt`), once for every page |
+| Single-page app | `index.html` inside `<head>` |
 
 The site key is public; it is fine in the repo.
 
@@ -48,7 +50,9 @@ Use the snippet `tracking_install` returned. If it returned none for this stack,
 | Astro with a server or edge adapter | `snippets/astro-middleware.ts` as `src/middleware.ts` (merge with `sequence` if one exists) |
 | Nuxt (server rendered) | `snippets/nuxt-server-middleware.ts` as `server/middleware/shipfound.ts` |
 | SvelteKit (server rendered) | `snippets/sveltekit-hooks.server.ts` as `src/hooks.server.ts` (combine with `sequence` if a `handle` exists) |
-| Static build on Vercel (Astro static, Hugo, HTML, SvelteKit static) | `snippets/vercel-edge-middleware.ts` as `middleware.ts` at the root |
+| A Node server that renders the pages (Express, Connect; Koa, Fastify, Hono through their response hook) | `snippets/node-server-middleware.mjs` next to the server's entry file, mounted before the routes |
+| A server in another language (PHP, Python, Ruby, Go) | Port `snippets/node-server-middleware.mjs` into the server's own idiom: the same POST, only for crawler user agents, after the response, 800 ms at most, errors ignored. A few lines, no dependency |
+| Static build on Vercel (Astro static, Hugo, HTML, SvelteKit static, a Vite or CRA app) | `snippets/vercel-edge-middleware.ts` as `middleware.ts` at the root |
 | Static build on Netlify | `snippets/netlify-edge-function.ts` as `netlify/edge-functions/shipfound.ts` |
 | Anything behind Cloudflare | `snippets/cloudflare-worker.js` as a Worker on the site's route |
 | Own server with nginx or Caddy | `snippets/log-shipper.mjs`, run beside the server; set the log format it documents |

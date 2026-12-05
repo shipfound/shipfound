@@ -18,7 +18,7 @@ If you could not check an area (no browser tools, the founder skipped a sign-in)
 
 Local reads only.
 
-- **Framework**: see "detect the framework" in SKILL.md. Read `package.json`, look for `next.config.*`, `astro.config.*`, `nuxt.config.*`, `svelte.config.*`, `hugo.toml` / `config.toml` with `layouts/`, or bare `.html`.
+- **Framework**: see "find where the pages are made" in SKILL.md. The quick hints first (`package.json`, `next.config.*`, `astro.config.*`, `nuxt.config.*`, `svelte.config.*`, `hugo.toml` / `config.toml` with `layouts/`, bare `.html`), else the trace from the live page to the files that make it. Record those files as `pagesAt`.
 - **Content location**: where posts or docs live: `content/`, `src/content/`, `app/blog/`, `src/pages/blog/`, `posts/`, MDX folders. Record the path as `contentDir`.
 - **Sitemap**: `public/sitemap.xml`, `app/sitemap.ts`, `@astrojs/sitemap`, `@nuxtjs/sitemap`, `next-sitemap`, Hugo's built-in. Confirm live: `curl -s -o /dev/null -w "%{http_code}" https://<domain>/sitemap.xml`.
 - **Robots**: `public/robots.txt`, `app/robots.ts`, `static/robots.txt`. Live: `curl -s https://<domain>/robots.txt`. Note any `Disallow` for GPTBot, OAI-SearchBot, ChatGPT-User, PerplexityBot, ClaudeBot, Claude-SearchBot.
@@ -28,15 +28,15 @@ Local reads only.
 - **Branch protection**: `gh api repos/{owner}/{repo}/branches/{default}/protection` (404 means none; 403 means you cannot tell).
 - **Other analytics** (also used by Tracking): grep for `googletagmanager`, `gtag(`, `plausible`, `posthog`, `umami`, `fathom`, `@vercel/analytics`.
 
-Status: green when the framework is supported and you can push a branch. Amber when supported but you cannot push, or there is no git remote. Red when the stack is unsupported.
+Status: green when the trace found the files that make the pages and you can push a branch. Amber when found but you cannot push, or there is no git remote, or when nothing matched (the fix says the way forward: the builder's dashboard, or which repo builds the site). Red only when there is no repo at all to read.
 
 Fill the top-level `repo` object too:
 
 ```json
-{ "framework": "nextjs", "contentDir": "content/blog", "hasSitemap": true, "hasRobots": true, "hasStructuredData": false, "hasLlmsTxt": false, "canPush": true, "branchProtected": true, "otherAnalytics": ["ga4"] }
+{ "framework": "nextjs", "pagesAt": ["src/app/layout.tsx", "src/app/page.tsx"], "contentDir": "content/blog", "hasSitemap": true, "hasRobots": true, "hasStructuredData": false, "hasLlmsTxt": false, "canPush": true, "branchProtected": true, "otherAnalytics": ["ga4"] }
 ```
 
-`framework` is one of: nextjs, astro, nuxt, sveltekit, hugo, html, remix, gatsby, webflow, framer, wordpress, other.
+`framework` is one of: nextjs, astro, nuxt, sveltekit, hugo, html, remix, gatsby, server, spa, webflow, framer, wordpress, wix, shopify, squarespace, other. For server and spa, add `renderer` in one word (express, codeigniter, laravel, rails, django, vite, cra). "other" means nothing matched.
 
 ## 2. Hosting (`hosting`)
 
@@ -137,7 +137,7 @@ One call with all twelve areas you checked:
     { "id": "repo", "status": "green", "detail": "Next.js 15 app router. Posts in content/blog. Sitemap and robots live; no structured data, no llms.txt. You can push; main is protected.", "fix": "", "facts": { "framework": "nextjs" } },
     { "id": "gsc", "status": "amber", "detail": "Domain property verified. No sitemap submitted; 14 pages not indexed, mostly 'Discovered, currently not indexed'.", "fix": "Submit https://example.com/sitemap.xml in Search Console (the Shipfound index routine does it).", "facts": { "verified": true, "sitemapSubmitted": false, "notIndexed": 14 } }
   ],
-  "repo": { "framework": "nextjs", "contentDir": "content/blog", "hasSitemap": true, "hasRobots": true, "hasStructuredData": false, "hasLlmsTxt": false, "canPush": true, "branchProtected": true, "otherAnalytics": [] },
+  "repo": { "framework": "nextjs", "pagesAt": ["src/app/layout.tsx", "src/app/page.tsx"], "contentDir": "content/blog", "hasSitemap": true, "hasRobots": true, "hasStructuredData": false, "hasLlmsTxt": false, "canPush": true, "branchProtected": true, "otherAnalytics": [] },
   "client": "claude-code"
 }
 ```

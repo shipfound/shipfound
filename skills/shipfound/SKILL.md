@@ -215,7 +215,7 @@ Call them by these exact names (the host may add a prefix; see "Hosts").
 | `sign_in` | `{ client?, device? }` | Signed in, says which site the session works on. Signed out: returns a link and a code (it lasts 30 minutes), then each call waits for the founder's Allow; with `device`, the Allow signs in this machine for every later session (login routine) |
 | `workspace` | `{ repo }` | Product, balance, access summary, tracking state, results app links, whether the repo you are in is this site's code, and `pluginUpdate` when a newer plugin is out. Call first in every routine, with `repo` (The repo, below); if `pluginUpdate` is there, pass its line to the founder once, then carry on |
 | `repo_confirm` | `{ repo, answer, by, evidence?, product? }` | Keep whether this repo is the product's code: by agent, yes only, with the file and line that shows the domain; by founder, their yes or no. With `product` (an id from `workspace`'s `products`), it is kept for that product and this session moves to it (SWITCHED). Only when `workspace` says the repo is UNCONFIRMED |
-| `record_access` | `{ areas: [{ id, status, detail, fix?, facts? }], repo?: { framework, contentDir?, hasSitemap?, hasRobots?, hasStructuredData?, hasLlmsTxt?, canPush?, branchProtected?, otherAnalytics? }, client?, merge? }` | Store the access audit. With `merge: true`, only the areas given are replaced and the rest stay (a routine that checked one area again) |
+| `record_access` | `{ areas: [{ id, status, detail, fix?, facts? }], repo?: { framework, renderer?, pagesAt?, contentDir?, hasSitemap?, hasRobots?, hasStructuredData?, hasLlmsTxt?, canPush?, branchProtected?, otherAnalytics? }, client?, merge? }` | Store the access audit. With `merge: true`, only the areas given are replaced and the rest stay (a routine that checked one area again) |
 | `access` | none | Read the latest audit |
 | `visibility_run` | none | Start a visibility run (10 questions x 6 AI engines x 4 runs: ChatGPT, Perplexity, Gemini, Claude, Google's AI Mode and AI Overviews). Runs in the background |
 | `visibility` | none | Latest full run: pairs with stability labels ("named in 3 of 4 runs"), competitors, and `cited`: the pages the answers cite instead of you, most cited first, each with its type, whether you are on it and the `command` that gets you there (a directory to list on, a Reddit thread to reply in, a "best of" list to ask to join, a comparison to write) |
@@ -358,18 +358,40 @@ Call them by these exact names (the host may add a prefix; see "Hosts").
 
 If a tool you need is not on this list, do not invent one. Say what is missing and do the part you can.
 
-## Before you touch code: detect the framework
+## Before you touch code: find where the pages are made
 
-Shipfound ships PRs into **Next.js, Astro, Nuxt, SvelteKit, Hugo and plain HTML** only.
+Shipfound ships PRs into any site whose pages come from code in the repo, in any stack or language. What decides it is not the framework's name but whether you can point at the files that make the live page.
+
+**1. Quick hints.** These stacks are known, with their own notes in references/site-fixes.md:
 
 - Next.js: `next` in package.json dependencies, or `next.config.*`.
 - Astro: `astro.config.*` or `astro` in dependencies.
 - Nuxt: `nuxt.config.*` or `nuxt` in dependencies.
 - SvelteKit: `svelte.config.*` and `@sveltejs/kit` in dependencies.
 - Hugo: `hugo.toml`, `hugo.yaml`, `hugo.json`, or a `config.*` plus `layouts/` and `content/`.
-- Plain HTML: `.html` files at the root or in `public/` with no framework config and no build step, or a build step that only copies files.
+- Remix or Gatsby: `@remix-run/*` or `gatsby` in dependencies.
+- Plain HTML: `.html` files at the root or in `public/` with no framework config, or a build step that only copies or stitches them.
 
-Anything else (Remix, Gatsby, Webflow, Framer, WordPress, Rails views, a mobile app's code, a monorepo where you cannot find the site) is **refused for website code changes**; an app's own repo still takes its App Store metadata PRs (aso routine), nothing else: say what you found, say Shipfound does not ship PRs into that stack yet, record it in `record_access` (`repo.framework` "remix", "gatsby", "webflow", "framer", "wordpress" or "other"), and carry on with the parts that need no code (audit, indexing in the browser, analytics questions). Never guess at a stack you have not identified.
+**2. The trace**, for everything else, and whenever the hint does not point at one folder (a monorepo with several apps, a site served by an API server, a build script):
+
+1. Fetch the live home page and one more page (pricing, or a blog post) as raw HTML with `curl -sL`. Take three or four strings only this site has: the `<title>` text, the h1, the meta description, and one markup marker (a class name, a script or stylesheet path).
+2. Search the repo for them, leaving out installed packages, build output and lockfiles: `grep -rlF "<string>" . --exclude-dir={node_modules,dist,build,.next,.git,vendor}`.
+3. The files that hold them, or that build them, are where the page is made. Follow from there to the place that writes `<head>`: a layout, a template, a render function, an `index.html` shell, a build script.
+4. Name what you found:
+   - **server**: a server or script writes the HTML (Express, Koa, Fastify, Hono, PHP, CodeIgniter, Laravel, Rails, Django, Flask, Go templates, a custom build script). `renderer` is its name in one word.
+   - **spa**: a client-rendered app (Vite, Create React App, Lovable) whose live HTML is an `index.html` shell, with or without a prerender step. `renderer` is "vite", "cra" and so on.
+   - One of the quick-hint stacks, when the trace lands in its folder (in a monorepo: the app whose files matched, never a guess between two).
+5. If the text comes from a CMS or a database (no match in the repo) but the markup marker matches, the layout is still in the repo: head, robots, sitemap and structured data fixes ship as PRs there; page copy is changed in the CMS, in the founder's browser.
+
+**3. Record it** with `record_access` (`repo.framework`, `repo.renderer` for server and spa, `repo.pagesAt` with the files the trace found, head or layout first). When an earlier audit marked this repo red or "other" and the trace now finds the files, record the repo area again green with `merge: true`, saying what renders the pages: the plan opens site work from that.
+
+**Nothing matched.** Say which strings you searched for, then the way forward, never a dead end:
+
+- The generator meta tag or the page source names a site builder (Webflow, Framer, WordPress, Wix, Shopify, Squarespace): record that `framework`. Its changes are made in the builder's dashboard, not by PR; give each fix as the setting to change there.
+- Otherwise the repo is likely not the site's: ask the founder which repo or folder builds it, in one line.
+- A mobile app's own repo (Flutter, Expo, SwiftUI) takes its App Store metadata PRs (aso routine) and no website PRs.
+
+Never guess at files you have not traced. And whatever you cannot do, end with the way that works.
 
 ## Working in the browser and Gmail
 

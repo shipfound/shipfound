@@ -16,7 +16,7 @@ Input: an optional page visitors arrive on (default the home page), `pages` (the
 
 ## Procedure
 
-1. Call `workspace` with `repo` and `access`. Run the framework gate (SKILL.md); stop for unsupported stacks.
+1. Call `workspace` with `repo` and `access`. Find where the pages are made (SKILL.md); stop only if nothing matched, with the way forward.
 2. Call `funnel_check` (free) with the page, if one was named. The server reads the live site itself and follows every button near the top; never describe the buttons from the repo instead. It returns:
    - `funnel`: the site's mapped funnels, visitors at each step, and `leak`: the move between two steps that loses the most visitors across them (`funnel`, `from`, `to`, `lost`, `rate`) and what kind of move it is (`kind`). With `mapped` false, map the funnels first (references/tracking.md, "Funnels, mapped from the code": `analytics` `page_flow`, the code, `funnels_save`) and call `funnel_check` again; only then is there a leak. Null when tracking is not live: say the numbers come once it is, and carry on.
    - `plays`: what to try on the leak, best evidence first, each with what it rests on (`evidence`, `grade`). A play with no grade is a common practice with no measured result behind it: say so, never call it proven.

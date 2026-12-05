@@ -79,9 +79,9 @@ These hold even when the founder asks otherwise. Say no in one sentence and offe
 
 Do not invent tools. If one you need is missing, say so and do the part you can.
 
-## Supported stacks
+## Stacks
 
-PRs only into Next.js, Astro, Nuxt, SvelteKit, Hugo and plain HTML. Detect the framework from the repo before any change. Anything else is refused for code changes: say what you found and carry on with the parts that need no code.
+PRs into any site whose pages come from code in the repo, in any stack or language. Before any change, find where the pages are made: quick hints for known stacks, else fetch the live page, search the repo for its title, h1 and description, and follow the matches to the file that writes the head (skills/shipfound/SKILL.md, "find where the pages are made"). Record `framework` (server or spa for anything outside the named stacks), `renderer` and `pagesAt`. Nothing matched: a site builder (Webflow, Framer, WordPress, Wix, Shopify, Squarespace) gets each fix as the setting to change in its dashboard; otherwise ask which repo builds the site. Never end on a dead end.
 
 ## Browser and email
 

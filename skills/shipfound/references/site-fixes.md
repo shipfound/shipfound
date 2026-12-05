@@ -29,7 +29,7 @@ Before you open a PR:
 - Reproduce the evidence (read the page source or fetch the live URL). If you cannot reproduce it, skip that spec and say so.
 - Apply the smallest change that fixes it, in the framework's own idiom.
 - Do not add dependencies without asking the founder. If a fix needs one (a sitemap plugin), say which and why, and wait.
-- Run the project's build (`npm run build`, `pnpm build`, `hugo`) and its lint or typecheck if there is one. A PR that does not build is not opened.
+- Run the project's build (`npm run build`, `pnpm build`, `hugo`) and its lint, typecheck or tests if there are any; for a server in another language, its own check (`php -l` on the changed files, the test suite). Then start it locally if you can and fetch the changed page to see the new head. A PR that does not build is not opened.
 
 ## Per framework
 
@@ -75,6 +75,24 @@ Before you open a PR:
 
 - Edit each page's `<head>`. If there are more than 10 pages with a shared header pattern, say so and propose a small build step only if the founder wants one.
 - `sitemap.xml`, `robots.txt` and `llms.txt` at the web root.
+
+### Server-rendered (any language)
+
+Express, Koa, Fastify, Hono, PHP, CodeIgniter, Laravel, Rails, Django, Flask, Go, a custom build script. Start from `repo.pagesAt`, the files the trace found.
+
+- Metadata and structured data: where the server writes `<head>`: the shared layout or template (an EJS, Handlebars, Pug, Blade, ERB, Jinja or Go template, a CodeIgniter view, a template string in a render function). If each page builds its own head, add the per-page values (title, description, canonical) where the route passes data to the template, never hard-coded in the shared layout.
+- robots.txt, sitemap.xml and llms.txt: if the server already answers one of them (a route, or a file in the folder it serves as static), change that. Else add a file to the static folder it serves, or one route each next to the existing routes. A sitemap the server builds from its own routes or database beats a static list that goes stale.
+- Follow the server's own style: its router, its module system, its template engine, its naming. No new framework, no new template engine.
+- A server that also serves a client-rendered app (the marketing pages from the server, the app as an SPA): change only the server-rendered pages, and say which pages that is in the PR body.
+
+### Single-page app (Vite, Create React App, Lovable)
+
+The live HTML is the `index.html` shell, plus prerendered pages if the build has a prerender step.
+
+- First check what a crawler gets: `curl -sL <page>` and look for the page's text. If it is there, the build prerenders: fix the head where the prerender step or the page components set it (react-helmet, `react-helmet-async`, `@unhead`, a per-route meta map) and check the built HTML after `npm run build`.
+- If the raw HTML is only the shell, every route shares the shell's head: fix `index.html` (title, description, Organization or SoftwareApplication JSON-LD, canonical for the home page), and say in the PR body that search and AI crawlers see the same shell on every route. Adding a prerender step is a separate change with a dependency: say which and why, and wait for the founder.
+- robots.txt, sitemap.xml and llms.txt: in `public/` (Vite and CRA copy it to the build root).
+- On Lovable, the repo syncs both ways with the Lovable project: the PR goes to the connected GitHub repo as for any other stack, and the founder merges it there.
 
 ## Content rules for fixes
 
