@@ -387,7 +387,7 @@ Shipfound ships PRs into any site whose pages come from code in the repo, in any
 
 **Nothing matched.** Say which strings you searched for, then the way forward, never a dead end:
 
-- The generator meta tag or the page source names a site builder (Webflow, Framer, WordPress, Wix, Shopify, Squarespace): record that `framework`. Its changes are made in the builder's dashboard, not by PR; give each fix as the setting to change there.
+- The generator meta tag or the page source names a site builder (Webflow, Framer, WordPress, Wix, Shopify, Squarespace): record that `framework` (repo area amber, its fix "Changes go in <builder>'s dashboard"). Tracking and site fixes are then made in the builder's dashboard in the founder's browser (references/builders.md), and the founder presses Publish.
 - Otherwise the repo is likely not the site's: ask the founder which repo or folder builds it, in one line.
 - A mobile app's own repo (Flutter, Expo, SwiftUI) takes its App Store metadata PRs (aso routine) and no website PRs.
 
@@ -433,6 +433,7 @@ Read the one you need when you need it:
 
 - [references/access-audit.md](references/access-audit.md): how to check each of the twelve areas and fill `record_access`.
 - [references/site-fixes.md](references/site-fixes.md): applying fix specs per framework, themed PRs, preview links.
+- [references/builders.md](references/builders.md): where each change goes on Webflow, Framer, WordPress, Wix, Shopify and Squarespace, and what each cannot do.
 - [references/content.md](references/content.md): `content_brief`, writing in the founder's stack and voice, `check_content`.
 - [references/tracking.md](references/tracking.md): the script tag, the crawler beacon per stack, the /sf/* proxy, identity modes and consent, `tracking_check`.
 - [references/verification.md](references/verification.md): `record_action` then `verify`, per kind.
