@@ -23,6 +23,16 @@ Input: an optional theme or URL, `rankings` (the searches the site almost wins, 
 7. For each chosen theme: reproduce the evidence, apply the fixes in the framework's idiom, build, branch `shipfound/fix-<theme>`, open one PR with the preview link (pr-conventions.md), and call `record_action` with `module` FIXES, `kind` PR, `liveUrl` the main page, `meta.theme` and `meta.fixIds`.
 8. Stop after at most 3 PRs in this run. Summarise: PRs opened (all claimed, none verified until merged, deployed and checked), what was spent from the balance, the remaining themes, and the next step: review and merge, then the grow routine, which offers to verify them. Then the hand-over (SKILL.md): offer the next move.
 
+## Site builders
+
+When the audit's `framework` is a builder (webflow, framer, wordpress, wix, shopify, squarespace), or `site_fixes` returns `builder`, there is no repo and no PR. Same order, same themes, made in the builder's dashboard in the founder's browser:
+
+1. Open the builder's dashboard in the browser. If it asks for a sign-in, ask the founder to sign in; never type credentials. Check the open site is this product's.
+2. **Tracking first.** `tracking_install` with the builder as `framework` (free). Put the script tag in the builder's site-wide custom code, where [builders.md](../references/builders.md) says. Never put the secret anywhere in the builder: it is for server code only, and a builder runs none (the crawler beacon needs a Cloudflare Worker in front, builders.md). Stop before Publish or Save, and tell the founder which button to press.
+3. **Site fixes.** `site_fixes` as in step 4 above. Then for each chosen theme, at most 3 per run: reproduce the evidence, fill each change in the place builders.md names for this builder, and stop before Publish or Save. What the builder cannot do, say plainly with the nearest thing it can (builders.md, "Cannot"). Never change a setting the fix does not need. Never install a plugin, app or integration without the founder's yes: name it and why, and wait.
+4. When the founder says it is published, `record_action` each theme with `module` FIXES, `kind` PAGE, the live page as `url`, and `meta: { type: "site_fix", theme, fixIds }`, then `verify`: it reads those checks again on the live site.
+5. Summarise as step 8 above: what was changed where, what the founder published, claimed or verified, what is left.
+
 ## Rankings
 
 Input `rankings`, or a "Lift ..." move from grow: a page that already ranks 4 to 20 on Google for a search, lifted in one PR. Steps 1 and 2 above first; no tracking step.

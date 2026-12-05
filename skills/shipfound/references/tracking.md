@@ -37,6 +37,7 @@ The secret:
 | Plain HTML | Every page's `<head>` |
 | Server-rendered (any language) | The shared layout or template that writes `<head>` (`repo.pagesAt`), once for every page |
 | Single-page app | `index.html` inside `<head>` |
+| Site builder | Its site-wide head code ([builders.md](builders.md)), filled in the founder's browser for them to publish |
 
 The site key is public; it is fine in the repo.
 
@@ -56,6 +57,7 @@ Use the snippet `tracking_install` returned. If it returned none for this stack,
 | Static build on Netlify | `snippets/netlify-edge-function.ts` as `netlify/edge-functions/shipfound.ts` |
 | Anything behind Cloudflare | `snippets/cloudflare-worker.js` as a Worker on the site's route |
 | Own server with nginx or Caddy | `snippets/log-shipper.mjs`, run beside the server; set the log format it documents |
+| A site builder (Webflow, Framer, WordPress, Wix, Shopify, Squarespace) | `snippets/cloudflare-worker.js` when the domain's DNS is on Cloudflare; otherwise no beacon, the script only |
 | GitHub Pages or a host with no edge code | No beacon possible. Install the script only, and say crawler data needs Cloudflare in front or a host with edge functions |
 
 Adding `@shipfound/next` is the one dependency this flow adds without a separate ask, because installing it is what the founder asked for when they ran the fix routine. Say so in the PR body.

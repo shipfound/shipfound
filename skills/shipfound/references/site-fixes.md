@@ -33,6 +33,8 @@ Before you open a PR:
 
 ## Per framework
 
+A site builder (Webflow, Framer, WordPress, Wix, Shopify, Squarespace) has no PR: see [builders.md](builders.md) and the fix routine's "Site builders".
+
 ### Next.js
 
 - Metadata: `export const metadata` or `generateMetadata` in the route's `page.tsx` / `layout.tsx` (app router); `next/head` (pages router). Set `alternates.canonical`.
