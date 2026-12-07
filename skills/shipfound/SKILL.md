@@ -15,20 +15,21 @@ The same skill, routines and MCP server run in Claude Code and in Codex. Only th
 
 | | Claude Code | Codex |
 |---|---|---|
-| Start a routine | `/shipfound:<routine> [input]` | The founder asks in words ("run the Shipfound audit"), or names the skill: `$shipfound:shipfound` when installed as a plugin, `$shipfound` when the skill was copied by hand |
+| The founder starts Shipfound | `/shipfound:grow`, and `/shipfound:status` for the balance and what shipped. Every other routine is a move inside grow, or asked for in words ("run a boost"); its command is hidden from the `/` menu | The founder asks in words ("What should I do today?", "run a boost"), or names the skill: `$shipfound:shipfound` when installed as a plugin, `$shipfound` when the skill was copied by hand |
+| Start a routine (a move picked in grow, or one asked for in words) | Run its command with the Skill tool: `shipfound:<routine>` with the move's arguments, so the tools that command allows are allowed already. If the Skill tool cannot run it, read the routine and follow it | Read the routine and follow it |
 | Shipfound tools | `mcp__plugin_shipfound_shipfound__<name>` (plugin) or `mcp__shipfound__<name>` (added by hand) | The `shipfound` MCP server's tools, same names |
 | Sign in | Once per machine, on shipfound.co. Signed out, `workspace` says so and the login routine runs: `scripts/device.sh init` gives this machine's hash, `sign_in` with it returns a link, the founder chooses Allow, and this session and every later one are signed in (Claude Code sends the machine's secret through the plugin's headersHelper). With an API key: the plugin README, "Sign in with an API key instead" | `codex mcp login shipfound`, or the API key steps in the plugin README |
 | Browser | Claude in Chrome (`mcp__claude-in-chrome__*`), in the founder's own Chrome. To connect: install the extension from https://claude.ai/chrome, sign in to claude.ai with the same account as Claude Code, restart Chrome, then `/chrome` in Claude Code if it still does not answer | The Browser plugin with its Chrome extension, in the founder's own Chrome. To connect: install the Browser plugin in Codex and its Chrome extension, and keep Chrome open. The in-app browser is not signed in to their accounts, so use it only for public pages and local previews |
 | Gmail | The Gmail connector, if connected; outreach drafts go in the sending address's own mailbox, in the browser when the connector reads another account | A Gmail connector or plugin, if one is installed and can create drafts; else the sending address's mailbox in the browser |
 | `record_access` client | `"claude-code"` | `"codex"` |
 
-When you tell the founder what to run next, say it the way their host runs it: the command in Claude Code, the phrase in Codex. Both are in the routines table below.
+When you tell the founder what to run next, it is grow, the way their host runs it: `/shipfound:grow` in Claude Code, "What should I do today?" in Codex. Name any other routine in words ("the boost", "a QA Walk"), never as a command: only grow and status are in the founder's `/` menu (founder, Dec 7). The routines table below is for you.
 
 ## Routines
 
 Each routine is one file in `routines/`. Read it before you act, follow it step by step, and stop to report at its end.
 
-The founder needs two of them: **audit on day 1, then grow every day after.** Grow looks at what changed and what is still failing, offers one move, and starts the right routine on a yes. The others are there for when the founder asks for something specific. When you tell the founder how to pick up later, it is always grow. The founder's input is the command arguments in Claude Code, or whatever they said with the request in Codex.
+The founder needs one of them: **grow, every day.** It runs the audit first when there is none, looks at what changed and what is still failing, offers the moves, and starts the right routine on a pick. The others are there for when the founder picks a move or asks for something specific in words. When you tell the founder how to pick up later, it is always grow. The founder's input is the move's arguments, or whatever they said with the request.
 
 | Routine | Claude Code | Codex: the founder says | Does |
 |---|---|---|---|
