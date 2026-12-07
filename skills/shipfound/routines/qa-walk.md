@@ -2,7 +2,7 @@
 
 Every step a new customer takes, from the page they land on to the screen after paying, walked in the founder's browser on a desktop width and a phone width: the pages that bring visitors, signup, the email, the first screen, the first result, the way to pay, checkout, after paying, and billing. At each step the copy, the console, the network, the layout, the forms, in-app browsers, speed, and what stops someone from paying. Each issue comes back with the step, the device, what was seen and the fix, blockers first. Free.
 
-Input: nothing (a walk), `fix` (fix what the last walk found), or `disable` (delete the walk's test account). Grow offers a walk every 30 days for a website, the fixes while blockers or majors are open, and the deletion until it is done.
+Input: nothing (a walk), `dead-ends` (the states where people stop with nothing to do next, below), `fix` (fix what the last walk found), or `disable` (delete the walk's test account). Grow offers a walk every 30 days for a website, the fixes while blockers or majors are open, and the deletion until it is done.
 
 Follow [../references/pr-conventions.md](../references/pr-conventions.md) and [../references/verification.md](../references/verification.md).
 
@@ -14,10 +14,19 @@ Follow [../references/pr-conventions.md](../references/pr-conventions.md) and [.
 - An issue is something seen, with where: the step, the device, the words quoted, the console line, the status. Never a guess. A number read once is said as read once. A check you could not reach is said as not walked, with why.
 - Bugs, errors, layout and forms ship as fix PRs; copy and conversion changes as A/B tests (routines/test.md: one test per page, check the running ones first).
 
+## Dead ends
+
+A dead end is a state a user can be in where the product shows nothing to do next: an empty screen with no action, a message with no button, a step that hides everything else until it is done and the user never does it, a branch that only some users take and nobody wrote the next step for. They lose people silently: nothing fires, so no number shows them. `qa_walk` returns `stopped`, the people who signed up, did not start using it or pay, and did nothing more in 3 or more days, grouped by the last thing they did (`byLastStep`; `cameBack` is how many signed in again and still did nothing).
+
+With `dead-ends` as input, or whenever `stopped` has a group of 5 or more:
+1. In the code, find what decides the screen after each of the top steps in `byLastStep`, and every state it branches on (a connection missing, a check failed, a plan, a role, a step refused, no data yet). Write each state with what it shows next. A state with no next step is a `dead-ends` issue: the state, the file and line, what it shows, and the fix (the next step it should show). A blocker when people in `stopped` are in it.
+2. With the test account (step 5), make the states you can (skip a step, refuse one, leave a connection out) and walk each: what the screen says and whether it says what to do. States you cannot make are read in the code only; say so.
+3. The fixes ship as one PR (step 10): each state gets its next step, and a test that every state of that code has one, so a new branch cannot add a dead end unseen.
+
 ## Procedure
 
 1. Call `workspace` with `repo`, then `qa_walk` (free). It returns the site read from outside (`entry`, `signup`, `pricing`, and `seenFromOutside`: misses the server already sees), the `steps`, the `checks` with how to make each, `measureScript`, `lcpScript`, the `rules`, the `last` walk, and `accountToDisable`. An account to disable: do step 8 first.
-2. **Read the code first**, so the walk knows where to look: the signup handler and the sign-in providers, where emails are sent and their templates, the checkout (provider, test mode on a preview), billing, and how an account is deleted. The checks read in the code (`how: "code"`: keyboard, autofill, in-app browsers, currency, after paying) are made here, with the file and line.
+2. **Read the code first**, so the walk knows where to look: the signup handler and the sign-in providers, where emails are sent and their templates, the checkout (provider, test mode on a preview), billing, and how an account is deleted. The checks read in the code (`how: "code"`: keyboard, autofill, in-app browsers, currency, after paying) are made here, with the file and line. The `dead-ends` check is made here too: every state the code branches on for what an account sees next, and what each shows (below).
 3. **The browser.** One new tab. Desktop first: resize the window to 1440 by 900. Then the phone: 390 by 844, and check `innerWidth` with a script. When the window does not change (maximized or in full screen), ask the founder once to take it out of full screen or un-maximize it; if it still does not, the phone width is not walked, with that why. Framing the page in a narrow frame fails on sites that send `X-Frame-Options`.
 4. **Signed in already.** Founders are usually signed in to their own product, so its signup page sends you into their app. Ask (AskUserQuestion) to sign them out of the product in this browser for the walk; they sign back in after. A no: the signed-out pages only, and signup onward not walked.
 5. **The account.** AskUserQuestion: "Can I sign up on <site> with <email> and a password I set, then delete that account when the walk is done?", with "Yes (Recommended)", their other address, and "No, walk signed-out only". On a yes, make a random password of 16 or more characters that meets the form's rules; never say it in the chat.
