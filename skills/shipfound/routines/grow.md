@@ -2,7 +2,7 @@
 
 The daily front door. The founder runs it whenever they sit down to work on growth, without having to know which routine comes next. It looks first, then offers twelve moves, numbered, the analysis's first, with more a number away.
 
-Input: optional. A channel ("paid ads", "seo", "aso", "organic social", "outreach", "conversion") means the founder wants to see that channel's moves. A module ("content", "listings", "fixes", "convert", "offer", "build", "launch", "notes", "giveaway", "research", "ideas") means the founder wants a move from that area today.
+Input: optional. A channel ("paid ads", "seo", "aso", "organic social", "outreach", "conversion") means the founder wants to see that channel's moves. A module ("content", "listings", "fixes", "convert", "offer", "build", "launch", "notes", "giveaway", "research", "ideas") means the founder wants a move from that area today. A routine's name with its input ("fix", "fix errors", "aso site", "aso ads", "boost meta", "analytics which channel brought paid users", "research <move key>", "ideas <idea key>", "users"), or a move's key, means the founder wants that one now: grow is the one door (founder, Dec 7: only grow and status are in their menu). Sign in and read `workspace` as usual, run the audit first if there is none, pass `yes` on the move's key to `grow_answer` when it has one (`from` "typed"), then start that routine with that input (step 5, "A routine") and skip the list.
 
 ## Procedure
 
