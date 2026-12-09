@@ -13,7 +13,7 @@ Input: an optional module filter (fixes, content, index, listings, communities, 
 3. Call `customers_brought`. When it answers `on: true`, say in one line who Shipfound brought this month and through what, the share charged and owed, and, when `blocked`, why paid jobs wait and where to fix it. With no provider connected, offer `payments_connect` once.
 4. If a tracking PR is recorded, or `workspace` shows tracking installed but not confirmed, call `tracking_check` and report what it has and has not seen (events, crawler hits, goals).
 5. Print:
-   - Balance: "$23.40 left, $4.10 of it the free $20 until Nov 30."
+   - Balance: "$23.40 left, $4.10 of it the free $10 until Nov 30."
    - Access: "8 of 12 open."
    - Shipped: "11 verified, 4 claimed, 1 failed", then the claimed and failed items, one line each with title and age.
    - Tracking: one line from `tracking_check`.
