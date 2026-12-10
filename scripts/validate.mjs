@@ -503,7 +503,10 @@ else {
 const cmdDir = join(ROOT, "commands");
 const cmdFiles = existsSync(cmdDir) ? readdirSync(cmdDir).filter((f) => f.endsWith(".md")) : [];
 for (const c of COMMANDS) if (!cmdFiles.includes(`${c}.md`)) fail(cmdDir, `missing command ${c}.md`);
-const CMD_KEYS = new Set(["description", "argument-hint", "allowed-tools", "model", "disable-model-invocation"]);
+const CMD_KEYS = new Set(["description", "argument-hint", "allowed-tools", "model", "disable-model-invocation", "user-invocable"]);
+// One door (founder, Dec 7: "I usually only use grow"): only these show in the founder's / menu. Every other command is
+// hidden with user-invocable: false; grow starts it when its move is picked, and the founder can ask for it in words.
+const VISIBLE_COMMANDS = ["grow", "status"];
 for (const f of cmdFiles) {
   const file = join(cmdDir, f);
   const fm = frontmatter(file);
@@ -513,6 +516,10 @@ for (const f of cmdFiles) {
   if (fm.data.description && fm.data.description.length > 250) fail(file, "description over 250 characters");
   if (/\$ARGUMENTS/.test(fm.body) && !fm.data["argument-hint"]) fail(file, "uses $ARGUMENTS but has no argument-hint");
   if (!/shipfound skill/.test(fm.body)) fail(file, "does not point at the shipfound skill");
+  const visible = VISIBLE_COMMANDS.includes(f.replace(/\.md$/, ""));
+  if (visible && fm.data["user-invocable"] !== undefined) fail(file, "a founder command (VISIBLE_COMMANDS) stays in the / menu: no user-invocable");
+  if (!visible && fm.data["user-invocable"] !== "false") fail(file, "only grow and status show in the / menu: add user-invocable: false (grow starts this one)");
+  if (fm.data["disable-model-invocation"] === "true") fail(file, "grow starts commands through the Skill tool: never disable-model-invocation");
   // One source of truth: the procedure lives in the routine, which Codex reads too.
   const routine = f.replace(/\.md$/, "");
   const routineRef = `\${CLAUDE_PLUGIN_ROOT}/skills/shipfound/routines/${routine}.md`;
