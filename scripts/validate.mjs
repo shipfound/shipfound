@@ -250,6 +250,7 @@ const NOT_TOOLS = new Set([
   "keep_running",
   "control_wins",
   "no_difference",
+  "no_data",
   "ai_search",
   "landing_pages",
   "shipped_work",
