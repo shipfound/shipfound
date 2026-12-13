@@ -166,6 +166,7 @@ const TOOLS = {
   writing_check: 0,
   notes_save: 0,
   listing_skip: 0,
+  errors_skip: 0,
   launch_targets: 0,
   launch_prep: 0,
   build_ideas: 5, // a skill's ideas are free
@@ -194,6 +195,11 @@ const NOT_YET = [
 ];
 // snake_case identifiers that are not tools: report names, filter fields, example events, config keys.
 const NOT_TOOLS = new Set([
+  // fix.md: errors_skip's reasons
+  "in_app",
+  "third_party",
+  "no_message",
+  "cross_origin",
   // SKILL.md revenue share: the checkout fields that name the person
   "client_reference_id",
   "sf_user",
