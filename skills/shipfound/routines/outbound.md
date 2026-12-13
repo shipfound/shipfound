@@ -41,12 +41,12 @@ Input: optional. `fresh` asks for a new search even when the list still has peop
 
 The draft is made in the sending address's own mailbox, so the founder sends it from the right address. Which way, by `mail_setup`'s `check.provider`:
 
-- **The Gmail connector**, only when the connector's own account is the sending address (its address shows on any message it reads). Create the draft there.
-- **Google Workspace in the browser**, otherwise. Open
-  `https://mail.google.com/mail/?authuser=<sending address>&view=cm&fs=1&to=<email>&su=<subject>&body=<body>`
-  with each value URL-encoded (a new line is `%0A`). Then read the page title: it says "Compose Mail - <account> - ...". It must be the sending address. Gmail opens the first signed-in account when the one asked for is not signed in here; if the title names another account, press the trash icon at the bottom of that compose window to discard it, and ask the founder to add the sending address to this browser ([mail setup](../references/mail-setup.md), section 4). When the title is right, wait until it says "Draft saved", then close that tab. The draft stays in Drafts.
+- **Gmail or Google Workspace: typed in the browser, always.** Never create or update a draft with a Gmail connector, even when its account is the sending address: it saves every link as a `https://www.google.com/url?q=<link>&source=gmail...` redirect, the plain URLs, the `<a href>` links and bare domains alike, and the person would get that (founder, Dec 13). A connector is fine for reading: Sent, Drafts and the saved draft.
+  Open `https://mail.google.com/mail/?authuser=<sending address>#drafts` and read the page title: it must name the sending address. Gmail opens the first signed-in account when the one asked for is not signed in here; if the title names another account, stop and ask the founder to add the sending address to this browser ([mail setup](../references/mail-setup.md), section 4). Then for each draft: click Compose, type the address, Tab, the subject, Tab, the body (a new line for each line, a space after each URL so Gmail links it), wait until it says "Draft saved", then press Escape to close it. The draft stays in Drafts. A compose URL with the body in it (`view=cm&body=`) does not save; type it.
   To check Sent first: open `https://mail.google.com/mail/?authuser=<sending address>#search/in%3Asent+to%3A<email>`, confirm the title names the sending address, and read whether any message is listed.
 - **Microsoft 365 in the browser**: `https://outlook.office.com/mail/deeplink/compose?to=<email>&subject=<subject>&body=<body>`. Check the From line shows the sending address, then close the compose window without sending and confirm it is in Drafts.
 - **Any other mail host**: open its web mail, start a new message, fill To, Subject and the body, check the From line, and leave it as a draft.
+
+Check every draft once saved, in whatever way you can read it (a connector's draft read, or open it): each link must be the real address. A link saved as `https://www.google.com/url?q=...` means the draft is wrong: delete it and type it again in the browser before counting it.
 
 Never press Send. Never write to someone the founder skipped, never twice, and never to an address the tool did not return.

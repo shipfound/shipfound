@@ -86,7 +86,7 @@ PRs into any site whose pages come from code in the repo, in any stack or langua
 ## Browser and email
 
 - Use Codex's Browser plugin with its Chrome extension if it is available in this session, in the founder's own logged-in Chrome. Stop before any button that posts, submits or sends. If there is no browser access, say so first and how to connect it (install the Browser plugin and its Chrome extension, keep Chrome open), then give the exact URL and clicks, and mark those audit areas "Not checked". Never offer a plain fetch or a username lookup instead: X blocks them.
-- Without a Gmail connector that can create drafts, skip inbox work and give the founder the text to paste.
+- Email drafts are typed in the sending address's mailbox in the browser (routines/outbound.md, "Drafting"). A Gmail connector or plugin only reads, unless its saved drafts keep the real links: Claude's Gmail connector saves every link as a `google.com/url` redirect. Without the browser, give the founder the text to paste.
 - Reddit: you write, the founder posts. Never open or fetch Reddit; the audit only asks whether they have an account to post from. A post is one link with the title and text filled in; a reply is copy, open the thread, paste. When it comes up, say why: Reddit bans accounts that post through automation, and Shipfound never posts for the founder. If their account does not meet a sub's minimums yet, suggest a few weeks of helpful comments they write and post themselves.
 
 ## Voice
