@@ -98,7 +98,8 @@ Input, optional:
 ### Apple Ads
 
 15. Downloads come first (founder, Dec 13): no trials yet is never a reason to pause, hold or skip Apple Ads; only spend that brings not one download pauses a campaign. The trial step is its own move (step 16).
-    - **Connecting** (`ads connect`, or grow's "Connect Apple Ads" or "Finish connecting Apple Ads" move), walked in the founder's Chrome; they press each Save and Create. About 5 minutes:
+    - **Starting** (`ads connect`, or grow's "Start Apple Ads" move): Apple Ads is offered to every app from the start, and the connections come first (founder, Dec 13). App Store Connect first when `workspace` shows it is not connected (step 12, walked in their Chrome): it counts the downloads each search brings. Then Apple Ads, below. Then propose the first campaign (`ads_propose` with `campaign`, the rules under the numbered steps); it waits for the founder's Approve.
+    - **Connecting** Apple Ads, walked in the founder's Chrome; they press each Save and Create. About 5 minutes:
       1. Open the App Store page of the results app (its link is in `workspace`), Apple Ads, and press "Make the key" when no key is there yet. It shows a public key: copy it with them.
       2. In a new tab, ads.apple.com, signed in as an account admin: the account menu, Account Settings, User Management. Invite a user for the API (their own second Apple ID, or one they make) with the API Account Manager role (API Account Read Only gives reviews, never proposals). The founder sends the invite and accepts it from that Apple ID's email; you never type a password.
       3. Signed in as that API user: Account Settings, API. Paste the public key into Public Key and press Save; Apple then shows the client id, team id and key id. Read the three back with them.

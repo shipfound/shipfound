@@ -131,7 +131,7 @@ Green: at least one fits; list which. Amber: none fit; the fix is "Nothing to do
 
 Only when `workspace` says the space is an app (`kind: "app"`); a website's audit never checks it. Call `ads_review` (free): `connected: true` means the API connection works. Without it, open ads.apple.com in the founder's Chrome: is there an account, does it run a campaign for this app, and does each one serve (a status "On hold" or "Campaign on hold" does not). Read only: never invite a user or press Save.
 
-Green: connected, and every running campaign serves. Amber: an account without the connection (the fix: "Connect Apple Ads: about 5 minutes, walked in your Chrome (/shipfound:aso ads connect)"), or a campaign on hold (the fix: the hold's reason and what lifts it). Red: no Apple Ads account; the fix is "Grow proposes the first campaign once you start an account at ads.apple.com." Facts: `{ connected: false, account: true, campaigns: 2, onHold: 1 }`.
+Green: connected, and every running campaign serves. Amber: an account without the connection (the fix: "Start Apple Ads: the connections first, about 5 minutes each, walked in your Chrome (/shipfound:aso ads connect)"), or a campaign on hold (the fix: the hold's reason and what lifts it). Red: no Apple Ads account; the fix is "Grow proposes the first campaign once you start an account at ads.apple.com." Facts: `{ connected: false, account: true, campaigns: 2, onHold: 1 }`.
 
 ## Calling record_access
 
