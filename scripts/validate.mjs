@@ -194,6 +194,10 @@ const NOT_YET = [
 ];
 // snake_case identifiers that are not tools: report names, filter fields, example events, config keys.
 const NOT_TOOLS = new Set([
+  // research.md: the study's search pattern kinds
+  "search_gap",
+  "page_family",
+  "ai_cited",
   // SKILL.md revenue share: the checkout fields that name the person
   "client_reference_id",
   "sf_user",
