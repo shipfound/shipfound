@@ -18,7 +18,7 @@ Follow [../references/aso.md](../references/aso.md) and [../references/pr-conven
 Input, optional:
 - An App Store link adds that app.
 - A two-letter country code (`de`, `gb`) checks that storefront.
-- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads` or `trial`.
+- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads`, `trial` or `promote`.
 - Without a word, run the listing (steps 4 to 9).
 
 ## Procedure
@@ -27,7 +27,7 @@ Input, optional:
 2. The app. If `workspace` says `product.kind` "app", this product is the app: go on. Otherwise this product is a website, and an app is either part of it or its own product (SKILL.md, "Sites and apps"):
    - Find its App Store link: the founder gave it, or look in the repo (README, the site's footer, `fastlane/metadata`); if there is none, ask the founder for it.
    - The first time, ask once, with choices: "Is <app> the same product as <site>, or its own product?" Same product (the site is the app's home page): call `app_add` with the link. Its own product: the founder adds it in the results app (Add a product, with the App Store link), and the work happens from that product: in the app's repo, `workspace` moves the session to the app once that repo is confirmed for it (SKILL.md, "The repo"); no second sign-in. If this repo is the app's, `repo_confirm` it for the app now (`product`) and carry on there. Otherwise stop here and say so in one line.
-3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29.
+3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29, `promote` step 30.
 
 ### The listing
 
@@ -346,9 +346,20 @@ Input, optional:
          - Show the founder every line about another app and wait for their yes before saving. Then steps 5 to 7 as for any page, with `keyword` the "best <need> apps" search and no `plays`.
     7. `record_action` with `module` ASO, `kind` PAGE, `url` the page's address, `meta` `{ appStoreId, step: "site_page", keyword: "<the search>", plays: ["app-site-page-to-use"] }`. After 28 days read its views and App Store taps on the App Store page of the results app (and `app_downloads` `byCampaign` once the provider token is saved, step 12).
 
+### Promoted in-app purchases
+
+30. Apple shows up to 20 promoted purchases on the product page, and they "can display in search results" (Apple, Promoting your Apple In-App Purchases): more rows for the app when people search, and a person who taps one without the app is asked to download it first. Consumables never show in search. Needs App Store Connect connected.
+    1. Call `app_purchases`. Its `promoted` lists what is promoted now and `promotable` what could be, with Apple's limit.
+    2. Names first: a promoted purchase shows its display name, so step 22's rules apply. Fix plan-word names in the same pass.
+    3. The app must finish a purchase started on the App Store. Read the repo: StoreKit 2 listens to `PurchaseIntent.intents`; StoreKit 1 implements `paymentQueue(_:shouldAddStorePayment:for:)`; a purchase library (RevenueCat, Adapty, Superwall, expo-iap and others) says in its own docs how it handles promoted purchases; read that page for the version in the repo. When it is missing, open a PR that adds it (branch `shipfound/aso-promoted-purchases`) and say the purchases go live only with that build. A Kids category app shows the purchase sheet only after the parental gate.
+    4. One promotional image per purchase, each its own: 1024 x 1024, PNG or JPEG, not a screenshot and not the app icon, no text on it, nothing that matters in the lower left (Apple puts the app icon there in search results). Make it from the app's own art in the repo. Save it to the founder's Desktop folder and with `assets_save` (source `aso`, kind `image`); its asset id goes to the next call.
+    5. Show the founder each purchase with its name and image. On their yes, `app_purchases_promote` with each purchase's `kind`, `id` and `assetId`. They are added switched off.
+    6. Tell the founder: turn each on in App Store Connect (Monetization, In-App Purchases or Subscriptions, Promote), in the order they want; a purchase Apple has not approved yet goes live with its review.
+    7. Once they are on, `record_action` with `module` ASO, kind STORE_LISTING, `meta` `{ appStoreId, step: "promote", purchases: [<ids>] }`. Read first-time downloads (`app_downloads`) two weeks before and after.
+
 ### Close
 
-30. Summarise:
+31. Summarise:
     - findings fixed and left;
     - the searches aimed at, with their verdicts, and any country opened;
     - what was staged or opened as a PR (claimed);
