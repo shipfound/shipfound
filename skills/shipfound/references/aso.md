@@ -171,6 +171,13 @@ Up to 70 per app. Each has its own promotional text, screenshots and deep link, 
 - Apple's reports do not split a test's treatments: read the results in App Store Connect, Product Page Optimization, in the founder's Chrome.
 - When a treatment wins, `app_screenshots_apply` puts it in the next version, in order; the founder submits it.
 
+## The search results creative
+
+- Since iOS 27 an app can show one wide creative in App Store search results in place of its first screenshots, and the same asset can head the product page. Apple's specs: 3:2, 1920x1280 to 3840x2560, .png or .jpeg, no alpha; the key art inside the safe area (2168x1030 at x 836, y 765 at full size), as the rest may be cropped. A muted looping video (5 to 30 seconds) is also allowed; Shipfound makes the image.
+- It is set by API (Apple's App Asset Library): the asset is uploaded once to the app's library and placed on a surface. Apple's catalog (reference data) says the sizes and placement groups; `app_creative_asset_test` reads it each time, never a copy.
+- It works with product page tests and custom product pages, so it is tested against today's result first, like a screenshot change.
+- Make it from the app's real screens, 1 to 3 side by side, with the benefit in the words people search. One idea per treatment.
+
 ## Apple Ads
 
 `ads_review` reads 30 days and proposes:

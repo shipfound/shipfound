@@ -140,6 +140,8 @@ const TOOLS = {
   app_cpp_create: 0,
   app_experiment_list: 0,
   app_experiment_create: 0,
+  app_creative_asset: 0,
+  app_creative_asset_test: 0,
   app_downloads: 0,
   ads_review: 0,
   ads_propose: 0,

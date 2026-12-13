@@ -18,7 +18,7 @@ Follow [../references/aso.md](../references/aso.md) and [../references/pr-conven
 Input, optional:
 - An App Store link adds that app.
 - A two-letter country code (`de`, `gb`) checks that storefront.
-- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads` or `trial`.
+- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads`, `trial` or `creative`.
 - Without a word, run the listing (steps 4 to 9).
 
 ## Procedure
@@ -27,7 +27,7 @@ Input, optional:
 2. The app. If `workspace` says `product.kind` "app", this product is the app: go on. Otherwise this product is a website, and an app is either part of it or its own product (SKILL.md, "Sites and apps"):
    - Find its App Store link: the founder gave it, or look in the repo (README, the site's footer, `fastlane/metadata`); if there is none, ask the founder for it.
    - The first time, ask once, with choices: "Is <app> the same product as <site>, or its own product?" Same product (the site is the app's home page): call `app_add` with the link. Its own product: the founder adds it in the results app (Add a product, with the App Store link), and the work happens from that product: in the app's repo, `workspace` moves the session to the app once that repo is confirmed for it (SKILL.md, "The repo"); no second sign-in. If this repo is the app's, `repo_confirm` it for the app now (`product`) and carry on there. Otherwise stop here and say so in one line.
-3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29.
+3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29, `creative` step 30.
 
 ### The listing
 
@@ -346,9 +346,21 @@ Input, optional:
          - Show the founder every line about another app and wait for their yes before saving. Then steps 5 to 7 as for any page, with `keyword` the "best <need> apps" search and no `plays`.
     7. `record_action` with `module` ASO, `kind` PAGE, `url` the page's address, `meta` `{ appStoreId, step: "site_page", keyword: "<the search>", plays: ["app-site-page-to-use"] }`. After 28 days read its views and App Store taps on the App Store page of the results app (and `app_downloads` `byCampaign` once the provider token is saved, step 12).
 
+### A search results creative
+
+30. Since iOS 27 an app can show one wide image (3:2) in App Store search results in place of its first screenshots: the first thing a searcher sees, before they open the page. It is made from the app's real screens and tested before everyone sees it.
+    1. Call `app_creative_asset`. If a creative is already in search results, `record_action` it as its `next` says and stop: grow moves on.
+    2. Take 1 to 3 raw portrait screens that show the app's main result (the same sources as step 13.2: the repo's simulator captures or the listing's own images, never screens that already carry captions).
+    3. Write the caption, up to 30 characters: the benefit, in the words of the first open or gap search from the latest `app_keywords` check for the US. A second line (`sub`, up to 60) may say who it is for. Positive and plain, the founder's own words where they have them; no made-up numbers, awards or quotes.
+    4. Call `app_creative_asset` with `preview` (1 to 3 ideas, one idea each) and show the founder the links. Everything sits inside Apple's safe area, so no crop cuts the caption or a screen.
+    5. On a yes, `app_creative_asset_test` with a treatment per idea. It reads Apple's catalog for the size, renders each image without alpha, uploads it to the app's asset library and places it on its treatment of a draft test. Most tests send 50% of visitors.
+    6. The founder starts it on the App Store page of the results app. Never say it is running before then. Then `record_action` with `module` ASO, kind STORE_LISTING, `url` the app's App Store page, `meta` `{ appStoreId, step: "creative_asset", experimentId }`.
+    7. The results as step 13.7, in App Store Connect. A winner goes to everyone with the next version: the founder places it on the version's listing in App Store Connect (Creative Assets) and submits.
+    8. A Kids category app's creative shows no purchase screen and nothing that sends the child out of the app.
+
 ### Close
 
-30. Summarise:
+31. Summarise:
     - findings fixed and left;
     - the searches aimed at, with their verdicts, and any country opened;
     - what was staged or opened as a PR (claimed);
