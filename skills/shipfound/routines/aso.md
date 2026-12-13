@@ -18,7 +18,7 @@ Follow [../references/aso.md](../references/aso.md) and [../references/pr-conven
 Input, optional:
 - An App Store link adds that app.
 - A two-letter country code (`de`, `gb`) checks that storefront.
-- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads` or `trial`.
+- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads`, `trial` or `tags`.
 - Without a word, run the listing (steps 4 to 9).
 
 ## Procedure
@@ -27,7 +27,7 @@ Input, optional:
 2. The app. If `workspace` says `product.kind` "app", this product is the app: go on. Otherwise this product is a website, and an app is either part of it or its own product (SKILL.md, "Sites and apps"):
    - Find its App Store link: the founder gave it, or look in the repo (README, the site's footer, `fastlane/metadata`); if there is none, ask the founder for it.
    - The first time, ask once, with choices: "Is <app> the same product as <site>, or its own product?" Same product (the site is the app's home page): call `app_add` with the link. Its own product: the founder adds it in the results app (Add a product, with the App Store link), and the work happens from that product: in the app's repo, `workspace` moves the session to the app once that repo is confirmed for it (SKILL.md, "The repo"); no second sign-in. If this repo is the app's, `repo_confirm` it for the app now (`product`) and carry on there. Otherwise stop here and say so in one line.
-3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29.
+3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29, `tags` step 30.
 
 ### The listing
 
@@ -303,6 +303,7 @@ Input, optional:
        - `keywords`: step 17 for that country. Then aim the listing at what it found (the next bullet) in the same sitting.
        - `need`: step 28. The listing has nothing within reach to aim at, so the need comes before any aim.
        - `aim`: for that country's language (`locale`, or the main listing when there is none), write the name, subtitle and keyword field for the action's `searches` by the rules in the reference ("Which searches to target"): the main open search in the name or subtitle, its other words and the next searches in the keyword field, a search the app already ranks for kept where it is. Never put a competitor's name or a trademark in any field. Call `app_audit` with the new text and fix until no high finding is left.
+       - `text`: the description and What's New as answers (reference, "The description, for AI answers"), in the main language. App Store search does not read them; Google lists the App Store page (apps.apple.com has full web browse and search) and AI answers quote it. Open with what the app is and who it is for, then answer the questions people ask, built on the action's `searches` and the reviews' own words, one short paragraph or list each. What's New says what the release lets people do, in the words they search, never "bug fixes and improvements" alone. Never touch the name, subtitle or keyword field for it. With App Store Connect connected both ride in `app_metadata_stage` (`description`, `whatsNew`); through the repo, `fastlane/metadata/<locale>/description.txt` and `release_notes.txt`. `meta` gets the action's `record`.
        - `countries`: step 19, sub-step 1, and the founder picks. `country`: step 19 from sub-step 3, for that country. When the action has `keep`, the app ranks there today for those searches from its current listing: say so, and put their words in the new keyword field as well, in the language's own spelling where people type it that way, so the new listing does not lose them. Add them to the ranks tracked there (`app_ranks`).
        - `study`: a finding from the study of apps a step ahead (its `key` starts with `RESEARCH:`). Say it in a line with its `link`, so the founder can read the whole study ("Kodable and Tynker each offer a 7 day trial on the yearly plan. All of it: <link>."). On a yes, `grow_answer` yes on its `key`, then run the part of this routine its `command` names (`set`: fold it into the `aim` above; `trial`, `test`, `purchases`, `prices`, `rating` or `featuring`: that step), with what the apps do as its starting point; every `record_action` for it carries `meta.research` with the key (routines/research.md, step 6). It is not listing work, so it never holds the set back.
     4. Show the founder every field changed in one table: locale, field, before, after, characters, and an English translation beside another language's lines. Say the agent wrote them. Nothing ships before their yes.
@@ -346,9 +347,19 @@ Input, optional:
          - Show the founder every line about another app and wait for their yes before saving. Then steps 5 to 7 as for any page, with `keyword` the "best <need> apps" search and no `plays`.
     7. `record_action` with `module` ASO, `kind` PAGE, `url` the page's address, `meta` `{ appStoreId, step: "site_page", keyword: "<the search>", plays: ["app-site-page-to-use"] }`. After 28 days read its views and App Store taps on the App Store page of the results app (and `app_downloads` `byCampaign` once the provider token is saved, step 12).
 
+### Apple's tags
+
+30. Apple shows tags under the app in US search results and on its product page ("Math", "Sleep"), made from the en-US metadata with AI and human review; a tap on one lists apps with it. Grow offers this once a quarter with App Store Connect connected.
+    1. Call `app_tags`. With no tags yet, say what makes them (the en-US subtitle, the description's first lines, the captions) and stop.
+    2. Read each tag against what the app does, from its code and the US listing. Keep every tag the app lives up to. Propose to hide only a tag it does not: a tap on it brings people who do not want the app.
+    3. Check the hide list with `app_tags` and `hide`. Never hide every tag: Apple says that may cost discoverability.
+    4. Show the founder two lists, keep and hide, one line of why for each hide. On their yes, open App Store Connect in their Chrome (the app, App Information, App Store Tags, Edit) and untick the agreed tags; they press Save. Shipfound never changes tags itself.
+    5. A tag the app should have and lacks comes from the metadata: name that category plainly in the en-US subtitle, the description's first lines or the captions in the next version (the week's set). Never stuff words to chase a tag.
+    6. `record_action` with `module` ASO, `kind` STORE_LISTING, `meta` `{ appStoreId, step: "tags", hidden: [<names>] }`, also when nothing was hidden (`hidden: []`), so the review counts for the quarter.
+
 ### Close
 
-30. Summarise:
+31. Summarise:
     - findings fixed and left;
     - the searches aimed at, with their verdicts, and any country opened;
     - what was staged or opened as a PR (claimed);
