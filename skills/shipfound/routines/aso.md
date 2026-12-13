@@ -18,7 +18,7 @@ Follow [../references/aso.md](../references/aso.md) and [../references/pr-conven
 Input, optional:
 - An App Store link adds that app.
 - A two-letter country code (`de`, `gb`) checks that storefront.
-- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads` or `trial`.
+- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads`, `trial` or `bundle`.
 - Without a word, run the listing (steps 4 to 9).
 
 ## Procedure
@@ -27,7 +27,7 @@ Input, optional:
 2. The app. If `workspace` says `product.kind` "app", this product is the app: go on. Otherwise this product is a website, and an app is either part of it or its own product (SKILL.md, "Sites and apps"):
    - Find its App Store link: the founder gave it, or look in the repo (README, the site's footer, `fastlane/metadata`); if there is none, ask the founder for it.
    - The first time, ask once, with choices: "Is <app> the same product as <site>, or its own product?" Same product (the site is the app's home page): call `app_add` with the link. Its own product: the founder adds it in the results app (Add a product, with the App Store link), and the work happens from that product: in the app's repo, `workspace` moves the session to the app once that repo is confirmed for it (SKILL.md, "The repo"); no second sign-in. If this repo is the app's, `repo_confirm` it for the app now (`product`) and carry on there. Otherwise stop here and say so in one line.
-3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29.
+3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29, `bundle` step 30.
 
 ### The listing
 
@@ -346,9 +346,20 @@ Input, optional:
          - Show the founder every line about another app and wait for their yes before saving. Then steps 5 to 7 as for any page, with `keyword` the "best <need> apps" search and no `plays`.
     7. `record_action` with `module` ASO, `kind` PAGE, `url` the page's address, `meta` `{ appStoreId, step: "site_page", keyword: "<the search>", plays: ["app-site-page-to-use"] }`. After 28 days read its views and App Store taps on the App Store page of the results app (and `app_downloads` `byCampaign` once the provider token is saved, step 12).
 
+### A subscription Bundle with other indie apps
+
+30. Since iOS 27 a subscription can be sold as a Bundle with up to five developers, and the App Store shows every app in the Bundle while it is bought, so each sale brings a download to every partner (Apple, Bundles and Suites). Only for an app with a subscription; the partners are apps the same people use for another job, never a rival.
+    1. Pick 3 to 6 neighbouring needs: what the app's buyers also look for that the app does not do (for a kids' math app: reading, spelling, coding for the same ages; for a budget app: meal planning, bill reminders). Read the product (product_read, the listing, the reviews) to know where its job ends. Never the app's own searches.
+    2. Call `app_bundle_partners` with one App Store search per need, in the storefront's language.
+    3. Show the founder the partners as a table: the app, its seller, its ratings, its subscription, the searches it tops. They pick 2 to 4. Apple's requirements go with it in one line: StoreKit 2, iOS 27 or later, the same subscription duration for each app.
+    4. For each pick, find the developer's own address on its support or seller site (the listing's `sellerUrl`, its support page, its privacy policy). Never a guessed address; none found means skip it and say so.
+    5. Write one short personal email to each, in the founder's voice ([outbound](outbound.md) rules: one to one, plain, no pitch deck): which of their app's strengths fits the founder's, why the same people use both, the idea in one line (one Bundle, each app shown at purchase), and that each developer sends Apple's interest form (`apple.form`). At most 120 words. Never a promise of numbers.
+    6. Make each a draft in the sending address's mailbox, exactly as outbound's "Drafting" says, after `mail_setup` says ready; no more than `draftsLeftToday` (20 inbox drafts a day in all). The founder reads and sends; never you.
+    7. `record_action` with `module` INBOX, kind DRAFT, `title` "Wrote to <app> about a Bundle", `url` its App Store page, `meta` `{ type: "bundle", appStoreId, partner: "<their App Store id>", email: "<address>" }`, one per draft. Grow stops offering the move then.
+
 ### Close
 
-30. Summarise:
+31. Summarise:
     - findings fixed and left;
     - the searches aimed at, with their verdicts, and any country opened;
     - what was staged or opened as a PR (claimed);
