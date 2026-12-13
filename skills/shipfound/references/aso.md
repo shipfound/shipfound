@@ -104,7 +104,11 @@ App Store search ignores it; ChatGPT, Perplexity and Google's AI read it on the 
 - The first sentence names the app, what it does and for whom: "Habitly is a habit tracker for people with ADHD."
 - Then the main uses, one per line, in the words people ask with ("works offline", "no account needed", "for shift workers").
 - What makes it different, plainly. No superlatives without a fact, no claims about competitors.
+- Then the questions people ask, each answered in a line or two in their own words ("Can my 8 year old use it alone?", "Does it work offline?"): built on the searches the listing aims at and the reviews.
 - At least 1,000 characters, short paragraphs and lists.
+- Google reads it too: apps.apple.com has full web browse and search (since November 3, 2025), and the App Store page can rank for those questions.
+- What's New is read the same way: say what the release lets people do, in the words they search, not "bug fixes and improvements" alone.
+- None of it is a reason to change the name, subtitle or keyword field: App Store search reads those, not the description.
 
 ## Screenshot captions
 
@@ -142,6 +146,8 @@ Apple publishes evaluation criteria for each feature in App Store Connect Help (
 ## Apple's AI tags
 
 Apple generates tags for apps from their metadata and screenshots, people at Apple review them, and the developer chooses which to keep. Make the categories you want obvious: say them in the subtitle, the description's first lines and the captions. Never stuff words to chase a tag.
+
+Tags show in the United States only, under the app in search results and on its product page, from the en-US metadata. In App Store Connect (App Information, App Store Tags, Edit) the developer deselects the ones that do not fit; deselecting all of them may cost discoverability (Apple, "Manage app tags"). `app_tags` reads them; the change is the founder's Save (the aso routine, "Apple's tags").
 
 ## The app's own site (shipfound.site)
 

@@ -329,6 +329,7 @@ Call them by these exact names (the host may add a prefix; see "Hosts").
 | `app_featuring` | `{ appId? }` | Before a nomination: Apple's factors with what the listing shows and what to check, the moments ahead for the app's category, the nominations and events already in App Store Connect |
 | `app_accessibility` | `{ appId? }` | The app's Accessibility Nutrition Labels per device, draft or published, and the features Apple offers on each |
 | `app_accessibility_stage` | `{ appId?, deviceFamily, supports, confirmed }` | The features the founder confirmed for one device, as a draft declaration; never published (the founder publishes; published labels stay) |
+| `app_tags` | `{ appId?, hide? }` | Apple's App Store Tags (US search results and the product page), shown or hidden, beside the US listing; `hide` checks a proposal without changing anything. The founder saves tag changes in App Store Connect |
 | `app_nomination_create` | `{ appId?, name, type, description, publishStartDate, ... }` | A featuring nomination as a draft, never submitted; the founder submits it |
 | `app_cpp_list` | `{ appId? }` | The app's custom product pages with their ppid |
 | `app_cpp_create` | `{ appId?, name, locale?, promotionalText?, deepLink?, keywords?, screenshots? }` | Make a custom product page as a draft with its keywords and screenshots; the founder submits it |
