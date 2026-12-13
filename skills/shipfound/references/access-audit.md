@@ -2,7 +2,7 @@
 
 The first command, free, about 3 minutes. You check what the founder actually has, store it with `record_access`, and the server builds the plan only from what is open. A founder with no X account never gets X plays.
 
-Work through the twelve areas in this order (local first, then the browser, then live fetches), and keep each check light: read, do not change anything. The audit never edits files, never opens PRs and never submits anything.
+Work through the twelve areas (thirteen in an app space, with Apple Ads) in this order (local first, then the browser, then live fetches), and keep each check light: read, do not change anything. The audit never edits files, never opens PRs and never submits anything.
 
 For each area decide:
 
@@ -127,9 +127,15 @@ Repo scan for: a public API (`openapi.*`, documented `/api/` routes), an MCP ser
 
 Green: at least one fits; list which. Amber: none fit; the fix is "Nothing to do unless you ship an API, an MCP server or an extension", and the plan will skip marketplaces. Facts: `{ fits: ["mcp", "remote-mcp", "chrome", "shopify"] }`. Only what the repo really has: a store is listed where the integration exists.
 
+## 13. Apple Ads (`apple_ads`), app spaces only
+
+Only when `workspace` says the space is an app (`kind: "app"`); a website's audit never checks it. Call `ads_review` (free): `connected: true` means the API connection works. Without it, open ads.apple.com in the founder's Chrome: is there an account, does it run a campaign for this app, and does each one serve (a status "On hold" or "Campaign on hold" does not). Read only: never invite a user or press Save.
+
+Green: connected, and every running campaign serves. Amber: an account without the connection (the fix: "Connect Apple Ads: about 5 minutes, walked in your Chrome (/shipfound:aso ads connect)"), or a campaign on hold (the fix: the hold's reason and what lifts it). Red: no Apple Ads account; the fix is "Grow proposes the first campaign once you start an account at ads.apple.com." Facts: `{ connected: false, account: true, campaigns: 2, onHold: 1 }`.
+
 ## Calling record_access
 
-One call with all twelve areas you checked:
+One call with all twelve areas you checked (thirteen in an app space):
 
 ```json
 {
@@ -142,7 +148,7 @@ One call with all twelve areas you checked:
 }
 ```
 
-Area ids: repo, hosting, gsc, bing, gmail, reddit, x, social, github, tracking, assets, marketplace. Use `"client": "codex"` when running in Codex.
+Area ids: repo, hosting, gsc, bing, gmail, reddit, x, social, github, tracking, assets, marketplace, and apple_ads in an app space only. Use `"client": "codex"` when running in Codex.
 
 ## The Access Card in the terminal
 
