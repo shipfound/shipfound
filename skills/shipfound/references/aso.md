@@ -104,7 +104,11 @@ App Store search ignores it; ChatGPT, Perplexity and Google's AI read it on the 
 - The first sentence names the app, what it does and for whom: "Habitly is a habit tracker for people with ADHD."
 - Then the main uses, one per line, in the words people ask with ("works offline", "no account needed", "for shift workers").
 - What makes it different, plainly. No superlatives without a fact, no claims about competitors.
+- Then the questions people ask, each answered in a line or two in their own words ("Can my 8 year old use it alone?", "Does it work offline?"): built on the searches the listing aims at and the reviews.
 - At least 1,000 characters, short paragraphs and lists.
+- Google reads it too: apps.apple.com has full web browse and search (since November 3, 2025), and the App Store page can rank for those questions.
+- What's New is read the same way: say what the release lets people do, in the words they search, not "bug fixes and improvements" alone.
+- None of it is a reason to change the name, subtitle or keyword field: App Store search reads those, not the description.
 
 ## Screenshot captions
 
@@ -121,9 +125,29 @@ Edit captions where the repo generates screenshots (fastlane frameit `title.stri
 - Captions render in any script (Japanese, Korean, Chinese, Arabic, Hebrew, Thai). A language's own set is written in its words, not translated from the English captions.
 - Changes to the screenshots everyone sees are tested first (A/B tests, below). A language with no screenshots of its own gets its set directly, with `app_screenshots_apply`.
 
+## Accessibility Nutrition Labels
+
+A section on the App Store page, per device, saying which accessibility features a person can use to finish the app's common tasks. Apple counts an app that declares a feature as more relevant when someone searches with it ("math games with VoiceOver"), and a device with nothing declared shows that support is not indicated yet (Apple, "Overview of Accessibility Nutrition Labels"). Labels are declared per device in App Store Connect; a draft can change or be deleted, a published one stays. Claim a feature only when every common task works with it. What to read in the code, by stack:
+
+| Feature | Claimable when | In the code |
+|---|---|---|
+| VoiceOver | Every control and meaningful image has a spoken name, the order makes sense, custom gestures have another way | SwiftUI `.accessibilityLabel`, `.accessibilityHidden` on decoration; UIKit `accessibilityLabel`, `isAccessibilityElement`; React Native `accessibilityLabel`, `accessible`, `accessibilityRole`; Flutter `Semantics`, `semanticsLabel`. Icon-only buttons with none fail |
+| Voice Control | Everything tappable can be named and reached by voice | The same labels, matching the visible text; no tap-only custom views without an accessibility action |
+| Larger Text | Text grows to 200% or more with the system size and the layout still works | SwiftUI text styles (`.font(.body)`), UIKit `preferredFont` with `adjustsFontForContentSizeCategory`; React Native not `allowFontScaling={false}` and no `maxFontSizeMultiplier` under 2; Flutter `textScaler` not clamped. Fixed heights that cut text fail |
+| Dark Interface | Screens, menus and controls follow dark mode | No `UIUserInterfaceStyle` Light in Info.plist, no `userInterfaceStyle: "light"` in app.json; colours from the asset catalog, `useColorScheme` or the theme's dark variant |
+| Differentiate Without Color Alone | Right, wrong, selected and errors show by shape, icon or text too | Answer feedback, progress and form errors that change only a colour fail |
+| Sufficient Contrast | Text and icons meet about 4.5:1 against their background (3:1 for large text) | Compute it from the theme's colours |
+| Reduced Motion | Big motion is reduced or replaced when the setting is on | SwiftUI `accessibilityReduceMotion`, UIKit `UIAccessibility.isReduceMotionEnabled`, React Native `AccessibilityInfo.isReduceMotionEnabled`, Flutter `MediaQuery.disableAnimations` |
+| Captions | Every video and audio-only piece has time-synchronized text | Caption tracks (WebVTT, `AVMediaSelectionGroup`) or on-screen transcripts; no media means not applicable |
+| Audio Descriptions | Video has narration of what happens on screen | A described audio track; no video means not applicable |
+
+Apple publishes evaluation criteria for each feature in App Store Connect Help ("Manage app accessibility"). Read the one for a feature before calling it claimable.
+
 ## Apple's AI tags
 
 Apple generates tags for apps from their metadata and screenshots, people at Apple review them, and the developer chooses which to keep. Make the categories you want obvious: say them in the subtitle, the description's first lines and the captions. Never stuff words to chase a tag.
+
+Tags show in the United States only, under the app in search results and on its product page, from the en-US metadata. In App Store Connect (App Information, App Store Tags, Edit) the developer deselects the ones that do not fit; deselecting all of them may cost discoverability (Apple, "Manage app tags"). `app_tags` reads them; the change is the founder's Save (the aso routine, "Apple's tags").
 
 ## The app's own site (shipfound.site)
 
@@ -170,6 +194,13 @@ Up to 70 per app. Each has its own promotional text, screenshots and deep link, 
 - Results take weeks at small traffic; Apple shows the confidence in App Store Connect. Never call a winner Apple does not.
 - Apple's reports do not split a test's treatments: read the results in App Store Connect, Product Page Optimization, in the founder's Chrome.
 - When a treatment wins, `app_screenshots_apply` puts it in the next version, in order; the founder submits it.
+
+## The search results creative
+
+- Since iOS 27 an app can show one wide creative in App Store search results in place of its first screenshots, and the same asset can head the product page. Apple's specs: 3:2, 1920x1280 to 3840x2560, .png or .jpeg, no alpha; the key art inside the safe area (2168x1030 at x 836, y 765 at full size), as the rest may be cropped. A muted looping video (5 to 30 seconds) is also allowed; Shipfound makes the image.
+- It is set by API (Apple's App Asset Library): the asset is uploaded once to the app's library and placed on a surface. Apple's catalog (reference data) says the sizes and placement groups; `app_creative_asset_test` reads it each time, never a copy.
+- It works with product page tests and custom product pages, so it is tested against today's result first, like a screenshot change.
+- Make it from the app's real screens, 1 to 3 side by side, with the benefit in the words people search. One idea per treatment.
 
 ## Apple Ads
 
