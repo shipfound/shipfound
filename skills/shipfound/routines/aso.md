@@ -27,7 +27,7 @@ Input, optional:
 2. The app. If `workspace` says `product.kind` "app", this product is the app: go on. Otherwise this product is a website, and an app is either part of it or its own product (SKILL.md, "Sites and apps"):
    - Find its App Store link: the founder gave it, or look in the repo (README, the site's footer, `fastlane/metadata`); if there is none, ask the founder for it.
    - The first time, ask once, with choices: "Is <app> the same product as <site>, or its own product?" Same product (the site is the app's home page): call `app_add` with the link. Its own product: the founder adds it in the results app (Add a product, with the App Store link), and the work happens from that product: in the app's repo, `workspace` moves the session to the app once that repo is confirmed for it (SKILL.md, "The repo"); no second sign-in. If this repo is the app's, `repo_confirm` it for the app now (`product`) and carry on there. Otherwise stop here and say so in one line.
-3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29.
+3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29, `update` step 30.
 
 ### The listing
 
@@ -295,8 +295,9 @@ Input, optional:
 ### This week's set
 
 27. The week's listing work, as grow offers it first until it ships (founder, Oct 28): call `aso_set`.
+    0. Benchmarks first, when App Store Connect is connected: call `app_downloads`. When it returns `benchmarksNext` (never read, or older than five weeks), Apple gives its peer group benchmarks no API, so read them in the founder's Chrome: App Store Connect, Apps, this app, Analytics, Benchmarks. Read the peer group's name and, for each rate the page shows (conversion rate, download to paid, day 1, 7 and 28 retention), the 25th, 50th and 75th percentile and the app's own, as shares (3.4% is 0.034). Call `app_downloads` again with `benchmarks`: only what the page showed, nothing estimated. The analysis then measures the listing against similar apps instead of a typical one. When Chrome cannot open App Store Connect, go on without them and say so in one line.
     1. On Free, only the listing check and the search check run here; the fixes, the aimed words and a new language are open to every account (step 6).
-    2. Say the set in a few lines: each action and why, with its numbers. Then `held`, one line each (a language whose listing changed in the last two weeks waits until its ranks are read), and `reads` (what moved in App Store search).
+    2. Say the set in a few lines: each action and why, with its numbers. Then `held`, one line each (a language whose listing changed in the last three weeks waits: search visibility dips after every update and takes two to four weeks to show a keyword change in full), and `reads` (what moved in App Store search).
     3. Do the actions in order. Skip one only when it cannot be done here, and say why.
        - `undo`: a released change cost search downloads (its `why` has the numbers, 14 days each side). Put back the name, subtitle and keyword field as they were: from `restore` when the change recorded them, else from the repo's `fastlane/metadata` history or the previous version in App Store Connect (in the founder's Chrome). Say the numbers first, then show the fields (step 4); `meta` gets `step: "undo"`, `country` and `released` from the action's `record`.
        - `audit` or `fixes`: steps 4 to 7, the fixes aimed at the latest search checks.
@@ -308,7 +309,7 @@ Input, optional:
     4. Show the founder every field changed in one table: locale, field, before, after, characters, and an English translation beside another language's lines. Say the agent wrote them. Nothing ships before their yes.
     5. Ship it as one change, as step 8 says: `app_metadata_stage` with every locale changed (App Store Connect connected), or one PR on `shipfound/aso-<week>`.
     6. `record_action` once for each action shipped, `module` ASO, `kind` PR (or STORE_LISTING once Apple released it), `meta` the action's `record` plus `appStoreId` and `before`: every field you changed as it was, `{ "<field>.<locale>": "<old text>" }` (a new language keeps `step` "country", `country` and `locale`, and has no `before`). The week's set then counts as done, and grow offers the next one on Monday.
-    7. The founder submits the version; only they do. Two weeks after Apple releases it, read the ranks (step 18) before the same words change again; the set holds that language until then by itself. The set also reads the change on App Store search, 14 days before the release against 14 after: if search downloads a day fell by 30% or more it opens with an `undo`, otherwise it says the change was kept in `reads`. The release counts from a STORE_LISTING record, or from the day `verify` saw the change live, so call `verify` once Apple releases a PR'd change.
+    7. The founder submits the version; only they do. Three weeks after Apple releases it, read the ranks (step 18) before the same words change again; the set holds that language until then by itself. Never call a keyword change a win in its first three weeks; only a clear loss is acted on sooner. The set also reads the change on App Store search, 14 days before the release against 14 after: if search downloads a day fell by 30% or more it opens with an `undo`, otherwise it says the change was kept in `reads`. The release counts from a STORE_LISTING record, or from the day `verify` saw the change live, so call `verify` once Apple releases a PR'd change.
 
 ### The one need the listing can win
 
@@ -346,9 +347,19 @@ Input, optional:
          - Show the founder every line about another app and wait for their yes before saving. Then steps 5 to 7 as for any page, with `keyword` the "best <need> apps" search and no `plays`.
     7. `record_action` with `module` ASO, `kind` PAGE, `url` the page's address, `meta` `{ appStoreId, step: "site_page", keyword: "<the search>", plays: ["app-site-page-to-use"] }`. After 28 days read its views and App Store taps on the App Store page of the results app (and `app_downloads` `byCampaign` once the provider token is saved, step 12).
 
+### An update
+
+30. How recently an app came out or was updated is one of the things Apple says it ranks search on, and since June 2026 Apple may remove apps in crowded categories that are not kept up to date (guideline 4.3(b)). Grow offers this once the current version is six weeks old.
+    1. Read what changed in the app's code since the current version came out (the move's date): `git log --since=<date> --oneline` in the app's repo, and the release notes of the current version (step 4).
+    2. Pick what is worth shipping now: fixes people would notice, a small improvement, new content. When nothing has changed, say so and propose the smallest real improvement the code allows (a fix from the 1 and 2 star reviews, step 10, comes first); never an empty version.
+    3. Write the What's New in plain words for the people who download the app, the first line the one change they would care about, in the words they search with (the latest `app_keywords` check); no "bug fixes and improvements" alone.
+    4. Fold in what waits for a version: the week's set staged (step 27), a language opened (step 19), in-app purchase names (step 22). Say each in one line.
+    5. Ship the version bump and the What's New as a PR (or stage the What's New with `app_metadata_stage` once a version is open in App Store Connect). The founder builds, uploads and submits it; only they do.
+    6. `record_action` with `module` ASO, `kind` PR, `meta` `{ appStoreId, step: "update", version: "<new version>" }`. Grow does not ask for another until this one is six weeks old.
+
 ### Close
 
-30. Summarise:
+31. Summarise:
     - findings fixed and left;
     - the searches aimed at, with their verdicts, and any country opened;
     - what was staged or opened as a PR (claimed);
