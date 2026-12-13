@@ -121,6 +121,24 @@ Edit captions where the repo generates screenshots (fastlane frameit `title.stri
 - Captions render in any script (Japanese, Korean, Chinese, Arabic, Hebrew, Thai). A language's own set is written in its words, not translated from the English captions.
 - Changes to the screenshots everyone sees are tested first (A/B tests, below). A language with no screenshots of its own gets its set directly, with `app_screenshots_apply`.
 
+## Accessibility Nutrition Labels
+
+A section on the App Store page, per device, saying which accessibility features a person can use to finish the app's common tasks. Apple counts an app that declares a feature as more relevant when someone searches with it ("math games with VoiceOver"), and a device with nothing declared shows that support is not indicated yet (Apple, "Overview of Accessibility Nutrition Labels"). Labels are declared per device in App Store Connect; a draft can change or be deleted, a published one stays. Claim a feature only when every common task works with it. What to read in the code, by stack:
+
+| Feature | Claimable when | In the code |
+|---|---|---|
+| VoiceOver | Every control and meaningful image has a spoken name, the order makes sense, custom gestures have another way | SwiftUI `.accessibilityLabel`, `.accessibilityHidden` on decoration; UIKit `accessibilityLabel`, `isAccessibilityElement`; React Native `accessibilityLabel`, `accessible`, `accessibilityRole`; Flutter `Semantics`, `semanticsLabel`. Icon-only buttons with none fail |
+| Voice Control | Everything tappable can be named and reached by voice | The same labels, matching the visible text; no tap-only custom views without an accessibility action |
+| Larger Text | Text grows to 200% or more with the system size and the layout still works | SwiftUI text styles (`.font(.body)`), UIKit `preferredFont` with `adjustsFontForContentSizeCategory`; React Native not `allowFontScaling={false}` and no `maxFontSizeMultiplier` under 2; Flutter `textScaler` not clamped. Fixed heights that cut text fail |
+| Dark Interface | Screens, menus and controls follow dark mode | No `UIUserInterfaceStyle` Light in Info.plist, no `userInterfaceStyle: "light"` in app.json; colours from the asset catalog, `useColorScheme` or the theme's dark variant |
+| Differentiate Without Color Alone | Right, wrong, selected and errors show by shape, icon or text too | Answer feedback, progress and form errors that change only a colour fail |
+| Sufficient Contrast | Text and icons meet about 4.5:1 against their background (3:1 for large text) | Compute it from the theme's colours |
+| Reduced Motion | Big motion is reduced or replaced when the setting is on | SwiftUI `accessibilityReduceMotion`, UIKit `UIAccessibility.isReduceMotionEnabled`, React Native `AccessibilityInfo.isReduceMotionEnabled`, Flutter `MediaQuery.disableAnimations` |
+| Captions | Every video and audio-only piece has time-synchronized text | Caption tracks (WebVTT, `AVMediaSelectionGroup`) or on-screen transcripts; no media means not applicable |
+| Audio Descriptions | Video has narration of what happens on screen | A described audio track; no video means not applicable |
+
+Apple publishes evaluation criteria for each feature in App Store Connect Help ("Manage app accessibility"). Read the one for a feature before calling it claimable.
+
 ## Apple's AI tags
 
 Apple generates tags for apps from their metadata and screenshots, people at Apple review them, and the developer chooses which to keep. Make the categories you want obvious: say them in the subtitle, the description's first lines and the captions. Never stuff words to chase a tag.

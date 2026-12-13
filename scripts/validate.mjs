@@ -135,6 +135,8 @@ const TOOLS = {
   app_prices: 0,
   app_event_create: 0,
   app_featuring: 0,
+  app_accessibility: 0,
+  app_accessibility_stage: 0,
   app_nomination_create: 0,
   app_cpp_list: 0,
   app_cpp_create: 0,

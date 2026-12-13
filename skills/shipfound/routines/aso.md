@@ -18,7 +18,7 @@ Follow [../references/aso.md](../references/aso.md) and [../references/pr-conven
 Input, optional:
 - An App Store link adds that app.
 - A two-letter country code (`de`, `gb`) checks that storefront.
-- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads` or `trial`.
+- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads`, `trial` or `accessibility`.
 - Without a word, run the listing (steps 4 to 9).
 
 ## Procedure
@@ -27,7 +27,7 @@ Input, optional:
 2. The app. If `workspace` says `product.kind` "app", this product is the app: go on. Otherwise this product is a website, and an app is either part of it or its own product (SKILL.md, "Sites and apps"):
    - Find its App Store link: the founder gave it, or look in the repo (README, the site's footer, `fastlane/metadata`); if there is none, ask the founder for it.
    - The first time, ask once, with choices: "Is <app> the same product as <site>, or its own product?" Same product (the site is the app's home page): call `app_add` with the link. Its own product: the founder adds it in the results app (Add a product, with the App Store link), and the work happens from that product: in the app's repo, `workspace` moves the session to the app once that repo is confirmed for it (SKILL.md, "The repo"); no second sign-in. If this repo is the app's, `repo_confirm` it for the app now (`product`) and carry on there. Otherwise stop here and say so in one line.
-3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29.
+3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `trial` step 16, `need` step 28, `page` step 29, `accessibility` step 30.
 
 ### The listing
 
@@ -346,9 +346,24 @@ Input, optional:
          - Show the founder every line about another app and wait for their yes before saving. Then steps 5 to 7 as for any page, with `keyword` the "best <need> apps" search and no `plays`.
     7. `record_action` with `module` ASO, `kind` PAGE, `url` the page's address, `meta` `{ appStoreId, step: "site_page", keyword: "<the search>", plays: ["app-site-page-to-use"] }`. After 28 days read its views and App Store taps on the App Store page of the results app (and `app_downloads` `byCampaign` once the provider token is saved, step 12).
 
+### Accessibility Nutrition Labels
+
+30. The App Store page says, per device, which accessibility features work for the app's common tasks, and Apple counts an app that declares a feature as more relevant when someone searches with it. It needs App Store Connect and the app's repo.
+    1. Call `app_accessibility`: what is declared per device, draft or published. A device that already has published labels is read like the rest; its claims stay on the page.
+    2. List the app's common tasks from its code: the main things a person opens it to do (for a learning app: pick a lesson, answer the questions, see the result), and the devices it runs on.
+    3. For each feature Apple offers on each device, read the code by the reference ("Accessibility Nutrition Labels") for every common task. Say per feature, in plain words:
+       - **can be claimed**: every common task works with it, with the file that shows it;
+       - **a small fix away**: what is missing and the fix (a missing label on three buttons, a font that does not grow);
+       - **not yet**: too much work for now, or the app has no content it applies to (Captions and Audio Descriptions need video or audio).
+       Never mark a feature claimable from a guess: when the code cannot show it, say what the founder checks on a device with the setting on.
+    4. Offer the small fixes as one PR in the app's repo (branch `shipfound/accessibility`, any stack), so more can be claimed once it ships. Claims wait for the version that has the fixes.
+    5. Ask the founder to confirm each claim, feature by feature and device by device, with the warning first: once published, the labels stay on the App Store page (Apple deletes only drafts). Only what they confirm goes in.
+    6. `app_accessibility_stage` per device with the confirmed features and `confirmed: true`. It writes a draft and never publishes.
+    7. The founder publishes it in App Store Connect (the app, App Accessibility). Then `record_action` with `module` ASO, `kind` STORE_LISTING, `meta` `{ appStoreId, step: "accessibility", deviceFamily, features: [...] }`. When labels were already published before this, record them the same way, so grow stops offering it.
+
 ### Close
 
-30. Summarise:
+31. Summarise:
     - findings fixed and left;
     - the searches aimed at, with their verdicts, and any country opened;
     - what was staged or opened as a PR (claimed);
