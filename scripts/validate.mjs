@@ -135,6 +135,9 @@ const TOOLS = {
   app_prices: 0,
   app_event_create: 0,
   app_featuring: 0,
+  app_accessibility: 0,
+  app_accessibility_stage: 0,
+  app_tags: 0,
   app_nomination_create: 0,
   app_cpp_list: 0,
   app_cpp_create: 0,
@@ -196,6 +199,13 @@ const NOT_YET = [
 ];
 // snake_case identifiers that are not tools: report names, filter fields, example events, config keys.
 const NOT_TOOLS = new Set([
+  // access-audit.md: the Apple Ads area id; aso.md: Apple Ads delivery and proposal kinds, holdout verdicts
+  "apple_ads",
+  "on_hold",
+  "brand_holdout",
+  "resume_keywords",
+  "keep_paused",
+  "too_few",
   // SKILL.md revenue share: the checkout fields that name the person
   "client_reference_id",
   "sf_user",
