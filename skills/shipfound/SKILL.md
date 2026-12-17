@@ -105,6 +105,8 @@ No routine ends in silence. When a routine finishes (and after you answer a Ship
 
 Start one move at a time, never start one without the founder's pick, and state the price of anything over $1 on the move's own line.
 
+**The monthly ask.** When `record_action` or `grow_answer` returns `monthlyAsk`, say its `say` once, in your own words, with its `link`, after the rest of your reply. The founder starts it in their browser; never ask for or handle a card yourself. Shipfound decides when it is due (right after an action, then not again for 5 days, on the web too), so never bring it up otherwise.
+
 ## The repo
 
 Shipfound checks once per repo that it is the site's code, so nothing ships into the wrong project. Every `workspace` call passes `repo`: the output of `git remote get-url origin` in the founder's project, or the folder name when it has no remote (the server drops any credentials in the URL). Then follow `repo.status`:
@@ -177,7 +179,7 @@ These hold in every routine and in both hosts, even when the founder asks otherw
 
 ## Prices
 
-Everything is open to every account. Paid jobs come out of the account's balance, in dollars: $10 free once the first project is confirmed (it lasts 30 days). For accounts made from December 10, 2026, once the free credit is used up or 7 days after the first paid job (whichever comes first), paid work keeps going on $10 a month on a card the founder saves, all of it added to the balance; they start and stop it on the billing page. Then top-ups the founder buys there, which never expire. Analytics and A/B tests are free (100k events a month; past that $2 per 100k from the balance), and so are the audit, the first baseline, notes, launches and boost setup. Every priced tool states its price in its description; these are today's.
+Everything is open to every account. Paid jobs come out of the account's balance, in dollars: $10 free once the first project is confirmed (it lasts 30 days). For accounts made from December 10, 2026, after the first paid job, once the free credit is used up or its 30 days end, paid work keeps going on $10 a month on a card the founder saves, all of it added to the balance; they start and stop it on the billing page. Then top-ups the founder buys there, which never expire. Analytics and A/B tests are free (100k events a month; past that $2 per 100k from the balance), and so are the audit, the first baseline, notes, launches and boost setup. Every priced tool states its price in its description; these are today's.
 
 **Revenue share.** When `customers_brought` answers `on: true`, the account pays as it earns: after the free start, 30% of what each paying customer Shipfound brought pays in their first 12 months is charged to the founder's card and added to their balance, for more work (the first customer is free, and no free credit lands after it). To count customers Shipfound reads the product's payment provider with a read-only key: `payments_connect` says where the founder pastes it. Never ask for a key in the chat; if the founder pastes one here, tell them to revoke it and make another. Offer the checkout line that names the person (the field `payments_connect` gives for the provider, such as `client_reference_id` or `sf_user`) as a pull request, and `/shipfound:users` when signups are not reported yet. When a tool says paid jobs wait for an owed share, pass that on in one line with its link; do not work around it.
 

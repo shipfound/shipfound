@@ -70,7 +70,7 @@ Input: optional. A channel ("paid ads", "seo", "aso", "organic social", "outreac
      - `visibility_run`: call it ($2.80, the yes named the price) and say where the result will show.
    - A no to every one of them: say what is `resting`, and that "Show me more" shows every other move.
    - Done for now: stop, and name what is `resting` if anything is.
-6. When the move is finished (its last step done, including anything the founder does by hand right then, such as posting or pressing submit; see "Only once the current job is finished" in SKILL.md), the hand-over (SKILL.md) takes over: `record_action`'s `next` is the next move. Stop when the founder says they are done, and tell them to run grow next time they sit down, the way their host runs it (the command in Claude Code, "What should I do today?" in Codex).
+6. When the move is finished (its last step done, including anything the founder does by hand right then, such as posting or pressing submit; see "Only once the current job is finished" in SKILL.md), the hand-over (SKILL.md) takes over: `record_action`'s `next` is the next move. When `record_action` or `grow_answer` returns `monthlyAsk`, say it once in your own words with its link (SKILL.md, the monthly ask). Stop when the founder says they are done, and tell them to run grow next time they sit down, the way their host runs it (the command in Claude Code, "What should I do today?" in Codex).
 
 `offer` is null: say what happened, that there is nothing new to do today, and name what is resting. Do not invent work. Then list `catalog` the way "Show me more" does, so the founder can still pick anything Shipfound makes.
 
