@@ -1,5 +1,5 @@
 ---
-description: CRM. Emails to your own users from where they stop, as short sequences in your voice, sent through your own email service (or scheduled in your Gmail when you have none). What you already send is checked first so nothing doubles, and half are held out so you see what it brings. Free.
+description: Emails to your own users from where they stop, as short sequences in your voice, through your own email service or scheduled in your Gmail. What you already send is checked first, and half are held out. Free.
 user-invocable: false
 argument-hint: "[which sequence]"
 allowed-tools: AskUserQuestion, Read, Grep, Glob, Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/device.sh init), Bash(open "https://www.shipfound.co/connect?code=*"), Bash(xdg-open "https://www.shipfound.co/connect?code=*"), mcp__plugin_shipfound_shipfound__sign_in, mcp__plugin_shipfound_shipfound__workspace, mcp__plugin_shipfound_shipfound__crm, mcp__plugin_shipfound_shipfound__crm_inventory, mcp__plugin_shipfound_shipfound__crm_save, mcp__plugin_shipfound_shipfound__crm_due, mcp__plugin_shipfound_shipfound__notes_voice, mcp__plugin_shipfound_shipfound__record_action, mcp__plugin_shipfound_shipfound__shipped

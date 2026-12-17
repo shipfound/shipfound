@@ -74,6 +74,12 @@ const TOOLS = {
   mail_setup: 0,
   followup_offer: 0,
   followup_targets: 0,
+  buyers: 0,
+  buyer_reply: 12,
+  crm: 0,
+  crm_inventory: 0,
+  crm_save: 0,
+  crm_due: 0,
   ideas_replies_save: 0,
   plan: 0,
   today: 0,
@@ -203,6 +209,10 @@ const NOT_YET = [
 ];
 // snake_case identifiers that are not tools: report names, filter fields, example events, config keys.
 const NOT_TOOLS = new Set([
+  // crm.md: the facts an email fills in per person
+  "first_name",
+  "signed_up",
+  "last_seen",
   // fix.md: errors_skip's reasons
   "in_app",
   "third_party",
@@ -302,7 +312,7 @@ const NOT_TOOLS = new Set([
   "return_url",
   "redirect_url",
 ]);
-const COMMANDS = ["grow", "login", "audit", "plan", "fix", "convert", "offer", "pricing", "write", "build", "index", "status", "week", "list", "launch", "reach", "outbound", "bullseye", "notes", "research", "ideas", "analytics", "users", "test", "aso", "boost", "video", "shorts", "posts", "followup", "social", "giveaway", "ugc", "seo", "qa-walk", "tripwire", "ai-offer", "trumpet", "agent-inside"];
+const COMMANDS = ["grow", "login", "audit", "plan", "fix", "convert", "offer", "pricing", "write", "build", "index", "status", "week", "list", "launch", "reach", "outbound", "bullseye", "notes", "research", "ideas", "analytics", "users", "test", "aso", "boost", "video", "shorts", "posts", "followup", "crm", "social", "giveaway", "ugc", "seo", "qa-walk", "tripwire", "ai-offer", "trumpet", "agent-inside"];
 const MCP_PREFIX = "mcp__plugin_shipfound_shipfound__";
 const BANNED = ["unlock", "supercharge", "10x", "ai-powered"];
 const EM_DASH = String.fromCharCode(0x2014);
