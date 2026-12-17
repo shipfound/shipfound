@@ -13,7 +13,7 @@ What makes it different from bulk email, and why it is allowed (SKILL.md hard li
 
 Before suggesting anything, read the repo for every email it sends. Look for the sending library and its calls (resend, postmark, @sendgrid/mail, @getbrevo/brevo or sib-api-v3-sdk, nodemailer, aws-sdk SES, mailgun), email templates (react-email, mjml, .html or .hbs under emails/ or templates/), auth providers' emails (Supabase, Clerk, Auth0, NextAuth), payment emails (Stripe, Paddle, Lemon Squeezy receipts) and scheduled jobs that mail (cron, queues).
 
-For each email: its name, where you found it (file), when it goes in a few words ("on signup", "3 days after the first screen"), whether it is transactional (verification, receipts, password), lifecycle (welcome, nudges, win-back) or marketing (newsletters), and, for lifecycle mail, the trigger it covers (not_activated, stopped_at, activated_not_paid, quiet).
+For each email: its name, where you found it (file), when it goes in a few words ("on signup", "3 days after the first screen"), whether it is transactional (verification, receipts, password), lifecycle (welcome, nudges, win-back) or marketing (newsletters), and, for lifecycle mail, the trigger it covers (not_activated, stopped_at, activated_not_paid, quiet) and, for stopped_at, the exact events it covers as the users report names them.
 
 The service: from the dependencies and the NAMES of env vars only (RESEND_API_KEY, POSTMARK_SERVER_TOKEN, SENDGRID_API_KEY, BREVO_API_KEY, SMTP_HOST...). Never open .env files and never read a value. Write the evidence in a few words ("resend in package.json, RESEND_API_KEY in .env.example").
 
