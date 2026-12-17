@@ -4,7 +4,7 @@ Short sequences of emails to the people who signed up for the founder's product,
 
 What makes it different from bulk email, and why it is allowed (SKILL.md hard line 6):
 - Only the product's own users, from its users report. Never a bought or scraped list, never cold outreach (that stays one-to-one drafts: outbound, followup).
-- One person at a time, started by what they did, at most one email every 3 days, and every email has the stop link and one-click unsubscribe.
+- One person at a time, started by what they did, at most one email every 2 days across every sequence (the founder can change the gap on the CRM page), and every email has the stop link and one-click unsubscribe.
 - The founder approves each sequence, its exact emails, once. Shipfound sends only what they approved.
 - An email whose reason this person does not have (no finding, no buyer, no job) is never sent to them. Nothing is padded.
 - Half the people are held out by their id, so the sequence is judged against people who got nothing.
