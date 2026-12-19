@@ -26,9 +26,10 @@ Input: nothing (plan a test, or carry on the running one), `send <id>` (today's 
 
 People who said it themselves, newest first. `bullseye_add` keeps each person once across every test, and nobody outbound already wrote to.
 
+- **Reddit and X: `bullseye_find`** (say its price and wait for a yes). It searches in the test's own words, keeps only people who said it about themselves and fit the bet, and remembers everyone it read. Reddit people are added straight away once their inbox is read open; say the closed ones in one line, and for any whose profile links an X account, check that account as below.
+- **X:** `bullseye_find`'s `xToCheck`. X shows whether an inbox is open only to the account that writes, so first confirm the founder's Chrome is signed in to their own X account (x.com/home, the account menu); if it is another account, ask them to switch. Then open each profile and click Message: a message box means open, `bullseye_add` with channel `x_dm` and its opener; "can't be messaged" or no Message button means closed, `bullseye_add` with `skip: "X inbox closed"`. Close the chat without typing. Most inboxes are closed to people who do not follow the founder.
 - **Email:** `outbound_targets` (its price and rules as in the outbound routine): pain posts with an address. Each one with an email goes in with channel `email`, its post and an opener.
-- **Reddit:** threads where someone says the product's problem about their own product (from `reach_drafts` for Reddit, or posts the founder names). The poster goes in with channel `reddit_dm` and their username.
-- **X:** a pain post with no address goes in as `x_dm` only after you open their profile in the founder's Chrome, click Message and see a message box. "Has a closed inbox" means skip them. Most inboxes are closed to people who do not follow the founder.
+- **Posts the founder names:** the poster with channel `reddit_dm` or `x_dm`; `bullseye_add` reads a Reddit inbox itself.
 - The opener is one line from their own post, specific and kind ("Saw your post about 15 users in 3 months, you included. Respect for counting yourself honestly."). Never a compliment that could fit anyone.
 
 ## Send today's batch (`send`)
@@ -38,7 +39,7 @@ People who said it themselves, newest first. `bullseye_add` keeps each person on
 3. By channel:
    - **Email:** a draft in the sending address's own mailbox (outbound routine, "Drafting"). Check the draft saved before counting it.
    - **X DM:** open their chat from their profile's Message button in the founder's Chrome. Confirm the message box has focus (`document.activeElement` is the chat's textarea). Paste the message from the clipboard. Never type it: a typed newline sends, and typing without focus fires X shortcuts. Stop before send.
-   - **Reddit:** a page on the Desktop (`~/Desktop/<product>-bullseye-<n>/reddit-<date>.html`) with one link per person to `https://www.reddit.com/message/compose/?to=<user>&subject=<subject>&message=<text>`, URL-encoded, and their post beside it. The founder opens each and presses Send.
+   - **Reddit:** a page on the Desktop (`~/Desktop/<product>-bullseye-<n>/reddit-<date>.html`) with their post beside each message. For a person with `reach` "message" (or none), one link to `https://www.reddit.com/message/compose/?to=<user>&subject=<subject>&message=<text>`, URL-encoded. For `reach` "chat", a Copy message button and a link to their profile (`https://www.reddit.com/user/<user>/`), where the founder presses Chat and pastes. The founder sends each one.
 4. Say what is ready where, then "Tell me which ones you sent." Then `bullseye_mark`: `reached` for each sent (or each saved email draft), `skipped` with why for each that could not go (closed inbox, the founder passed, Reddit refused). Only reached people count toward the size.
 
 ## Read (`read`)

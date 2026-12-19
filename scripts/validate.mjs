@@ -167,6 +167,7 @@ const TOOLS = {
   boost_change: 0,
   bullseye_plan: 0,
   bullseye_add: 0,
+  bullseye_find: 50, // nothing when it finds nobody new
   bullseye_batch: 0,
   bullseye_mark: 0,
   bullseye_read: 0,
