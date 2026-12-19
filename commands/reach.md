@@ -1,8 +1,8 @@
 ---
 description: Community replies and one-to-one inbox drafts. You post and send; Shipfound never does. Partly built; see the note.
 user-invocable: false
-argument-hint: "[thread url | signups | network | cited | quora]"
-allowed-tools: AskUserQuestion, Read, Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/device.sh init), Bash(open "https://www.shipfound.co/connect?code=*"), Bash(xdg-open "https://www.shipfound.co/connect?code=*"), mcp__plugin_shipfound_shipfound__sign_in, mcp__plugin_shipfound_shipfound__workspace, mcp__plugin_shipfound_shipfound__access, mcp__plugin_shipfound_shipfound__record_action, mcp__plugin_shipfound_shipfound__record_lesson, mcp__plugin_shipfound_shipfound__outreach_targets, mcp__plugin_shipfound_shipfound__shipped, mcp__plugin_shipfound_shipfound__reach_drafts, mcp__plugin_shipfound_shipfound__reach_mark, mcp__plugin_shipfound_shipfound__app_quora_questions, mcp__plugin_shipfound_shipfound__notes_voice, mcp__plugin_shipfound_shipfound__writing_check
+argument-hint: "[thread url | buyers | drop | signups | network | cited | quora]"
+allowed-tools: AskUserQuestion, Read, Bash(sh ${CLAUDE_PLUGIN_ROOT}/scripts/device.sh init), Bash(open "https://www.shipfound.co/connect?code=*"), Bash(xdg-open "https://www.shipfound.co/connect?code=*"), mcp__plugin_shipfound_shipfound__sign_in, mcp__plugin_shipfound_shipfound__workspace, mcp__plugin_shipfound_shipfound__access, mcp__plugin_shipfound_shipfound__record_action, mcp__plugin_shipfound_shipfound__record_lesson, mcp__plugin_shipfound_shipfound__outreach_targets, mcp__plugin_shipfound_shipfound__shipped, mcp__plugin_shipfound_shipfound__reach_drafts, mcp__plugin_shipfound_shipfound__reach_mark, mcp__plugin_shipfound_shipfound__buyers, mcp__plugin_shipfound_shipfound__buyer_reply, mcp__plugin_shipfound_shipfound__app_quora_questions, mcp__plugin_shipfound_shipfound__notes_voice, mcp__plugin_shipfound_shipfound__writing_check
 ---
 
 # /shipfound:reach
