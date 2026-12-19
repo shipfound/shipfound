@@ -209,6 +209,7 @@ const NOT_YET = [
 ];
 // snake_case identifiers that are not tools: report names, filter fields, example events, config keys.
 const NOT_TOOLS = new Set([
+  "page_changed",
   "comparison_titles",
   // crm.md: the facts an email fills in per person
   "first_name",
