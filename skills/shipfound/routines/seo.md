@@ -71,7 +71,7 @@ Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (st
 
 ### Recording and reading
 
-15. Record every change with `record_action`. Use the action's `record` as `meta`: it holds the page's numbers now and the site's clicks, which the 28- and 56-day reads compare against, and the week (`set`), so grow knows this week's set shipped.
+15. Record every change with `record_action`. Use the action's `record` as `meta`, leaving out what is not a plain value: it holds the page (`page`) and the week (`set`), so grow knows this week's set shipped. Shipfound adds the page's numbers now and the site's clicks from the stored Search Console read, which the 28- and 56-day reads compare against.
     - `module`: FIXES for site fixes, CONTENT for pages, FIXES for the rest. `kind`: PR.
     - When one PR changes several pages, record one action per page, with `url` the PR's URL plus `#` and the page's path.
 16. `seo_set` also returns `reads`: the changes shipped before, read at 28 and 56 days against the whole site. Say them plainly: "up", "down" or "flat" against the site. When several changes shipped on one page in the same 28 days, say none of them alone moved it.
