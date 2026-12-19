@@ -4,7 +4,7 @@ SEO and AI search as one set a week. Grow picks it from what Google and Bing alr
 
 Follow [../references/pr-conventions.md](../references/pr-conventions.md) for branches and PRs, and [../references/content.md](../references/content.md) for any page you write.
 
-Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (step 14).
+Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (step 15).
 
 ## Procedure
 
@@ -37,7 +37,8 @@ Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (st
    - update what is out of date (facts, dates, screenshots, prices);
    - answer the searches it lost, in sections of their own;
    - keep the URL and what still works.
-8. **New page** (`new_page`). Write it with the write routine (routines/write.md): the search is the keyword, the type is the one the top results are (an answer, a comparison, a glossary term). It gets a page of its own because the page Google shows for it today is about something else.
+8. **New page** (`new_page`). Write it with the write routine (routines/write.md): the search, or the problem buyers named, is the keyword, the type is the one the top results are (an answer, a comparison, a glossary term). The set picked it by its score of 12 (answer shape, AI answers that leave the product out, how many buyers said it, how close to choosing they are; volume only breaks a tie): say the score line. `detail` lists the next four, in case the founder asks for another.
+   A comparison page's title starts with the competitor: "<rival> vs <product>", the way people search.
    **Help page** (step `help_doc`): a "how to" search about using the product. Write it as `help_doc`, titled as the question, with the steps read from the code.
 9. **Site fixes** (`site_fixes`). Fix what the crawl found, in the code: a noindex or canonical that is a mistake, titles (too long, shared, the best search not at the start), missing or doubled H1s, links that lead nowhere. For a thin page: expand it, merge it into the page on the same subject, or noindex it; ask the founder which. For slow pages: the largest image, fonts and scripts on the first screen. For the pricing page: render the prices into the HTML on the server, and add JSON-LD with an Offer for each plan (and a FAQPage when it has a FAQ), so AI assistants can quote the price.
 10. **Pages AI answers lean on** (`aeo_pages`).
@@ -50,13 +51,20 @@ Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (st
     - distribution: the cited lists and directories: `outreach_targets` (routines/reach.md) and `listing_targets` (routines/list.md);
     - evidence: an answer page with the product's own facts for that question;
     - entity: the pages in step 10, and the entity checks in `site_fixes`.
-12. **Bing** (`bing`): the same rewrite as step 5, for Bing's search.
+12. **Comparison titles** (`comparison_titles`): each page in `detail` puts the product first ("<product> vs <rival>"). Change its title, meta title and H1 to start with the rival ("<rival> vs <product>: ..."), 60 characters at most; never the URL. Add them to the step 5 PR, in its table, so they are read at 28 and 56 days like a rewrite.
+    **Glossary batch** (`glossary`), every week: 12 to 15 terms, one pull request.
+    1. Find the terms: the words in `content_brief`'s `rules.buyerLanguage` for the product's topic, the "what is ..." searches in the Google read, and the terms the site's own pages use without defining them.
+    2. Drop each term the site already has a page for (check `/glossary/` and the sitemap), and each term only the product uses.
+    3. For each term: `content_brief` with type `glossary_term` ($0.10 each), write it as routines/write.md says, then `check_content`. Every page opens with a 40 to 60 word answer to "what is <term>".
+    4. One PR, `shipfound/glossary-<week>`, with the glossary index linking every term, and each term linking to one product page where it fits.
+    Say the price first: $0.10 a term, $1.20 to $1.50 a batch.
+13. **Bing** (`bing`): the same rewrite as step 5, for Bing's search.
     **Directories** (`directories`), only in a product's first sets, once: the first directories left, in `detail` (name, host, submit `url`, `citedForYou`: how often the AI answers to this product's buyer questions cite it). Fill each in the founder's Chrome as routines/list.md says, from step 3; the founder presses submit. Record each with `module` LISTINGS, the action's `record` as `meta` with `site` set to the directory's host. Once the first batch is done, the set leaves directories out and grow offers them as a move like any other.
-13. **From this week's studies** (`study`): at most four, each with its `key`, `command` and `link`: the idea, the pattern, and up to two from the study's search lens (searches others rank for that the site does not, a kind of page that brings them visits, a list AI answers cite for them). The lens's Google visits are estimates from outside: say so once.
+14. **From this week's studies** (`study`): at most four, each with its `key`, `command` and `link`: the idea, the pattern, and up to two from the study's search lens (searches others rank for that the site does not, a kind of page that brings them visits, a list AI answers cite for them). The lens's Google visits are estimates from outside: say so once.
     - An idea (`IDEA:...`): run the ideas routine with its key (routines/ideas.md, from step 5). A feature people ask for is planned and built only after the founder's yes; one the product already does is said on the site.
     - A pattern from products a step ahead (`RESEARCH:...`): the routine its `command` names, with `meta.research` set to its key on every record (routines/research.md, step 6).
     - Say each in a line with its link, so the founder can read the whole study: "4 people on r/SEO and X ask for this. All the ideas: <link>."
-14. **Programmatic pages**, only when the founder has a data set to build pages from:
+15. **Programmatic pages**, only when the founder has a data set to build pages from:
     1. Call `seo_programmatic_check` with the pattern, the pages and the fields that carry each page's own data.
     2. Ship only when it passes: the first batch, then at most one page a day.
     3. Never a set that only swaps a name: Google's 2026 updates removed sites for that.
