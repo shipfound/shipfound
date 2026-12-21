@@ -43,6 +43,7 @@ const TOOLS = {
   access: 0,
   visibility_run: 280, // free for the first baseline
   visibility: 0,
+  first_wins: 0,
   research: 0,
   research_run: 130, // every study is asked for first, whatever its price
   research_skip: 0,
