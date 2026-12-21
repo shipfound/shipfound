@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill, Freeze, Sequence, interpolate, useCurrentFrame } from "remotion";
 import { SpecProvider } from "./Clip";
 import { Static } from "./Static";
-import { B, FPS, FontsReady, Logo, STAGE, fonts, headingWeight, sec } from "./kit";
+import { B, C, FPS, FontsReady, Logo, STAGE, fonts, headingWeight, sec } from "./kit";
 import { scenes } from "./scenes";
 
 // The week's social posts (skills/shipfound/routines/posts.md), 9:16. A post
@@ -31,6 +31,10 @@ import { scenes } from "./scenes";
 // - impossible:  "🤷: <claim> is impossible", the proof on the screens after it
 // - game:        the product's screen playing, the stakes in quotes on top
 // - countdown:   a big timer running out over the product's screen, pt. 1, pt. 2
+// - list:        a numbered carousel page, series and page n of total on top
+// - swipe:       a one-page swipe file, groups of short numbered lines
+//
+// Each post is set in one look (LOOKS below): dark, paper, brand or swiss.
 
 export const W = 1080;
 export const H = 1920;
@@ -38,6 +42,72 @@ export const H = 1920;
 const SAFE = H * 0.12;
 const BEAT = 2.5;
 const SYS = '-apple-system, "SF Pro Text", "Helvetica Neue", Arial, sans-serif';
+const SERIF = '"Playfair Display", "Libre Baskerville", "Iowan Old Style", Georgia, serif';
+const MONO = '"JetBrains Mono", "SF Mono", Menlo, monospace';
+
+// ─── Looks ─────────────────────────────────────────────
+// The palette and type a whole post is set in, so a week's six never look
+// alike (founder, Dec 21: "the posts repeat"). social_set gives each slot a
+// look, no two the same in a week; the phone-app frames (Notes, Mail, the
+// lock screen) keep the app's own look inside the phone.
+export const LOOKS = ["dark", "paper", "brand", "swiss"] as const;
+export type LookId = (typeof LOOKS)[number];
+
+export interface Look {
+  bg: string;
+  ink: string;
+  sub: string;
+  /** A card on the background, and its text. */
+  card: string;
+  cardInk: string;
+  line: string;
+  /** The highlight: a word, a number, the product's row. */
+  accent: string;
+  accentInk: string;
+  heading: string;
+  weight: number;
+  /** Letter spacing of headings, in em. */
+  tracking: number;
+  /** The second line of a two-line title in italics, the editorial way. */
+  italicSecond: boolean;
+  /** The text box over a screen, the way TikTok draws it. */
+  box: { bg: string; ink: string };
+}
+
+/** A colour as 0-1 channels, from "#rrggbb" or "rgb(r, g, b)"; null when unreadable. */
+const rgbOf = (c: string): [number, number, number] | null => {
+  const hex = c.trim().match(/^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})/i);
+  if (hex) return [hex[1], hex[2], hex[3]].map((x) => parseInt(x!, 16) / 255) as [number, number, number];
+  const fn = c.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i);
+  return fn ? ([fn[1], fn[2], fn[3]].map((x) => Number(x) / 255) as [number, number, number]) : null;
+};
+const lum = (c: string) => {
+  const v = rgbOf(c);
+  if (!v) return 0;
+  const [r, g, b] = v.map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+};
+/** How coloured a colour is, 0 (grey) to 1. */
+const chroma = (c: string) => {
+  const v = rgbOf(c);
+  return v ? Math.max(...v) - Math.min(...v) : 0;
+};
+// The brand look is a full page of the brand's colour. A brand whose accent is
+// a grey, black or white (no colour of its own) gets a strong cobalt instead,
+// in its own fonts, so this look never repeats the dark or the white one.
+const BRAND_BG = chroma(C.accent) >= 0.18 ? C.accent : "#2f5bff";
+const onBrand = lum(BRAND_BG) > 0.4 ? "#111111" : "#ffffff";
+
+export const LOOK: Record<LookId, Look> = {
+  dark: { bg: "#0d0d0d", ink: "#ffffff", sub: "#b8b8b4", card: "#ffffff", cardInk: "#000000", line: "#e5e5ea", accent: C.accent, accentInk: C.accentFg, heading: fonts.heading, weight: headingWeight, tracking: 0, italicSecond: false, box: { bg: "#ffffff", ink: "#000000" } },
+  paper: { bg: "#f5eee3", ink: "#141414", sub: "#5c564c", card: "#fffaf2", cardInk: "#141414", line: "#e2d8c6", accent: "#e0581f", accentInk: "#ffffff", heading: SERIF, weight: 600, tracking: -0.01, italicSecond: true, box: { bg: "#141414", ink: "#f5eee3" } },
+  brand: { bg: BRAND_BG, ink: onBrand, sub: onBrand === "#ffffff" ? "rgba(255,255,255,0.78)" : "rgba(0,0,0,0.68)", card: "#ffffff", cardInk: "#111111", line: "rgba(0,0,0,0.08)", accent: onBrand === "#ffffff" ? "#111111" : "#ffffff", accentInk: onBrand === "#ffffff" ? "#ffffff" : "#111111", heading: fonts.heading, weight: Math.max(headingWeight, 700), tracking: -0.02, italicSecond: false, box: { bg: "#ffffff", ink: "#111111" } },
+  swiss: { bg: "#ffffff", ink: "#0a0a0a", sub: "#6b6b6b", card: "#f3f3f1", cardInk: "#0a0a0a", line: "#e4e4e0", accent: "#0a0a0a", accentInk: "#ffffff", heading: '"Inter", "Helvetica Neue", Arial, sans-serif', weight: 800, tracking: -0.045, italicSecond: false, box: { bg: "#0a0a0a", ink: "#ffffff" } },
+};
+
+const LookContext = React.createContext<Look>(LOOK.dark);
+const useLook = () => React.useContext(LookContext);
+const head = (l: Look, size: number): React.CSSProperties => ({ fontFamily: l.heading, fontWeight: l.weight, fontSize: size, letterSpacing: `${l.tracking}em`, lineHeight: 1.08 });
 
 export type Tier = "S" | "A" | "B" | "C" | "D";
 /** Text on a card; `us` marks the product's own (its logo, a highlight). */
@@ -64,16 +134,22 @@ export type Frame =
   | { kind: "impossible"; claim: string; sub?: string; seconds?: number }
   | { kind: "game"; stakes: string; scene: string; at?: number; seconds?: number }
   /** The timer runs from the frame's seconds to zero; `part` is the series' number. */
-  | { kind: "countdown"; text: string; part?: number; scene: string; at?: number; seconds?: number };
+  | { kind: "countdown"; text: string; part?: number; scene: string; at?: number; seconds?: number }
+  /** A numbered carousel page: a small series label, page n of total, a two-line title, a line under it, then numbered rows (each up to 2 lines); *word* marks the accent. */
+  | { kind: "list"; series: string; page?: number; pages?: number; title: string; sub?: string; rows: string[]; seconds?: number }
+  /** A one-page swipe file: a title, a line under it, then groups of short numbered lines; [slot] is set lighter. */
+  | { kind: "swipe"; label?: string; title: string; sub?: string; groups: { name: string; note?: string; lines: string[] }[]; seconds?: number };
 
 export interface PostSpec {
   n: number;
   format: string;
+  /** The look the whole post is set in; social_set gives each slot one. Left out: dark. */
+  look?: LookId;
   caption: string;
   frames: Frame[];
 }
 
-const SECONDS: Partial<Record<Frame["kind"], number>> = { notes: 4, chat: 4, versus: 4, tier: 5, beforeafter: 4, lockscreen: 3.5, calendar: 4, guess: 3.5, xpost: 3.5, answer: 5, sheet: 4, walloftext: 7, impossible: 3, game: 8, countdown: 10 };
+const SECONDS: Partial<Record<Frame["kind"], number>> = { list: 5, swipe: 7, notes: 4, chat: 4, versus: 4, tier: 5, beforeafter: 4, lockscreen: 3.5, calendar: 4, guess: 3.5, xpost: 3.5, answer: 5, sheet: 4, walloftext: 7, impossible: 3, game: 8, countdown: 10 };
 export const secondsOf = (f: Frame) => f.seconds ?? SECONDS[f.kind] ?? BEAT;
 export const postFrames = (p: PostSpec) => p.frames.reduce((n, f) => n + sec(secondsOf(f)), 0);
 /** The frame a still of frame i is taken at: its middle, once its text has landed. */
@@ -90,6 +166,9 @@ export function checkPost(p: PostSpec): string[] {
   if (words(String(hook)) > 12) out.push(`post ${p.n}: the hook "${hook}" is over 12 words`);
   for (const [i, f] of p.frames.entries()) {
     if ("scene" in f && f.scene && !scenes[f.scene]) out.push(`post ${p.n} frame ${i + 1}: scene "${f.scene}" is not registered in src/scenes/index.ts`);
+    if (f.kind === "list" && (f.rows.length < 3 || f.rows.length > 8)) out.push(`post ${p.n} frame ${i + 1}: a list page has 3 to 8 rows`);
+    if (f.kind === "swipe" && f.groups.reduce((n, g) => n + g.lines.length, 0) > 16) out.push(`post ${p.n} frame ${i + 1}: a swipe page has 16 lines at most, to stay readable on a phone`);
+    if ("look" in p && p.look && !(LOOKS as readonly string[]).includes(p.look)) out.push(`post ${p.n}: look "${p.look}" is not one of ${LOOKS.join(", ")}`);
     if (f.kind === "walloftext" && words(f.take) < 60) out.push(`post ${p.n} frame ${i + 1}: the take is ${words(f.take)} words; 80 or more, so it cannot be read before the loop`);
   }
   if (postFrames(p) > sec(60)) out.push(`post ${p.n}: over 60 seconds`);
@@ -97,15 +176,18 @@ export function checkPost(p: PostSpec): string[] {
 }
 
 /** The slideshow's text: black on a white box, centred, the way TikTok's own text tool draws it. */
-const BoxText: React.FC<{ text: string; size?: number }> = ({ text, size = 64 }) => (
-  <div style={{ textAlign: "center", lineHeight: 1.32, maxWidth: W * 0.84 }}>
-    {text.split("\n").map((l, i) => (
-      <div key={i}>
-        <span style={{ background: "#fff", color: "#000", fontFamily: SYS, fontWeight: 700, fontSize: size, padding: "4px 18px", borderRadius: 10, boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{l}</span>
-      </div>
-    ))}
-  </div>
-);
+const BoxText: React.FC<{ text: string; size?: number }> = ({ text, size = 64 }) => {
+  const l = useLook();
+  return (
+    <div style={{ textAlign: "center", lineHeight: 1.32, maxWidth: W * 0.84 }}>
+      {text.split("\n").map((line, i) => (
+        <div key={i}>
+          <span style={{ background: l.box.bg, color: l.box.ink, fontFamily: SYS, fontWeight: 700, fontSize: size, padding: "4px 18px", borderRadius: 10, boxDecorationBreak: "clone", WebkitBoxDecorationBreak: "clone" }}>{line}</span>
+        </div>
+      ))}
+    </div>
+  );
+};
 
 /** The logo fitted inside a box, whatever its shape: a wide wordmark is never cut by a round avatar. */
 const LogoFit: React.FC<{ w: number; h: number }> = ({ w, h }) => {
@@ -118,7 +200,7 @@ const CAPTION_BAND = SAFE + 230;
 
 /** An iPhone screen, edge to edge: the status bar, then the app. With a caption, the screen starts below it. */
 const Phone: React.FC<{ bg?: string; children: React.ReactNode; caption?: string }> = ({ bg = "#fff", children, caption }) => (
-  <AbsoluteFill style={{ backgroundColor: caption ? "#0d0d0d" : bg, fontFamily: SYS, color: "#000" }}>
+  <AbsoluteFill style={{ backgroundColor: caption ? useLook().bg : bg, fontFamily: SYS, color: "#000" }}>
     <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, top: caption ? CAPTION_BAND : 0, background: bg, borderRadius: caption ? "56px 56px 0 0" : 0, overflow: "hidden", display: "flex", flexDirection: "column" }}>
       <div style={{ height: 130, flexShrink: 0, display: "flex", alignItems: "flex-end", justifyContent: "space-between", padding: "0 70px 18px", fontSize: 40, fontWeight: 600 }}>
         <span>9:41</span>
@@ -234,10 +316,11 @@ const Chat: React.FC<{ f: Extract<Frame, { kind: "chat" }> }> = ({ f }) => {
 const Versus: React.FC<{ f: Extract<Frame, { kind: "versus" }> }> = ({ f }) => {
   const frame = useCurrentFrame();
   const shown = Math.min(f.rows.length, Math.floor(frame / sec(0.4)) + 1);
+  const l = useLook();
   return (
-    <AbsoluteFill style={{ backgroundColor: "#000", padding: `${SAFE}px 56px`, fontFamily: SYS, color: "#fff", justifyContent: "center" }}>
-      <div style={{ fontFamily: fonts.heading, fontWeight: headingWeight, fontSize: 76, lineHeight: 1.08, textAlign: "center", marginBottom: 56 }}>{f.headline}</div>
-      <div style={{ background: "#fff", color: "#000", borderRadius: 28, overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: l.bg, padding: `${SAFE}px 56px`, fontFamily: SYS, color: l.ink, justifyContent: "center" }}>
+      <div style={{ ...head(l, 76), textAlign: "center", marginBottom: 56 }}>{f.headline}</div>
+      <div style={{ background: l.card, color: l.cardInk, borderRadius: 28, overflow: "hidden", border: l.bg === l.card ? `2px solid ${l.line}` : "none" }}>
         <div style={{ display: "flex", fontSize: 36, fontWeight: 700, background: "#f2f2f7" }}>
           <div style={{ flex: 1, padding: "26px 30px", color: "#6e6e73" }}>{f.left}</div>
           <div style={{ flex: 1, padding: "26px 30px", display: "flex", alignItems: "center", gap: 16, borderLeft: "1px solid #e5e5ea" }}>
@@ -266,11 +349,17 @@ const reveal = (frame: number, n: number, every: number) => Math.min(n, Math.flo
 
 /** The hook alone on a plain slide, the way a slideshow's first and last slides read. */
 const Title: React.FC<{ f: Extract<Frame, { kind: "title" }> }> = ({ f }) => {
-  const dark = f.theme !== "light";
+  const look = useLook();
+  // An explicit theme on the frame still wins: light is the paper, dark the dark look.
+  const l = f.theme === "light" ? LOOK.paper : f.theme === "dark" ? LOOK.dark : look;
+  const [first, ...rest] = f.text.split("\n");
   return (
-    <AbsoluteFill style={{ backgroundColor: dark ? "#0d0d0d" : "#f6f5f1", color: dark ? "#fff" : "#000", alignItems: "center", justifyContent: "center", padding: `${SAFE}px 80px` }}>
-      <div style={{ fontFamily: fonts.heading, fontWeight: headingWeight, fontSize: 96, lineHeight: 1.08, textAlign: "center", whiteSpace: "pre-line" }}>{f.text}</div>
-      {f.sub ? <div style={{ marginTop: 44, fontFamily: SYS, fontSize: 46, lineHeight: 1.3, textAlign: "center", color: dark ? "#b8b8b4" : "#55554f", whiteSpace: "pre-line" }}>{f.sub}</div> : null}
+    <AbsoluteFill style={{ backgroundColor: l.bg, color: l.ink, alignItems: "center", justifyContent: "center", padding: `${SAFE}px 80px` }}>
+      <div style={{ ...head(l, 96), textAlign: "center" }}>
+        <div>{first}</div>
+        {rest.length ? <div style={l.italicSecond ? { fontStyle: "italic", color: l.accent } : undefined}>{rest.join(" ")}</div> : null}
+      </div>
+      {f.sub ? <div style={{ marginTop: 44, fontFamily: l.italicSecond ? MONO : SYS, fontSize: l.italicSecond ? 38 : 46, lineHeight: 1.35, textAlign: "center", color: l.sub, whiteSpace: "pre-line" }}>{f.sub}</div> : null}
     </AbsoluteFill>
   );
 };
@@ -281,9 +370,10 @@ const TIER_COLORS: Record<Tier, string> = { S: "#ff7f7f", A: "#ffbf7f", B: "#ffd
 const TierList: React.FC<{ f: Extract<Frame, { kind: "tier" }> }> = ({ f }) => {
   const frame = useCurrentFrame();
   const shown = reveal(frame, f.rows.length, 0.6);
+  const l = useLook();
   return (
-    <AbsoluteFill style={{ backgroundColor: "#111", padding: `${SAFE}px 40px`, fontFamily: SYS, justifyContent: "center" }}>
-      <div style={{ color: "#fff", fontFamily: fonts.heading, fontWeight: headingWeight, fontSize: 70, lineHeight: 1.1, textAlign: "center", marginBottom: 44 }}>{f.title}</div>
+    <AbsoluteFill style={{ backgroundColor: l.bg === "#0d0d0d" ? "#111" : l.bg, padding: `${SAFE}px 40px`, fontFamily: SYS, justifyContent: "center" }}>
+      <div style={{ color: l.ink, ...head(l, 70), lineHeight: 1.1, textAlign: "center", marginBottom: 44 }}>{f.title}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 6, background: "#000" }}>
         {f.rows.map((r, i) => (
           <div key={i} style={{ display: "flex", minHeight: 170, opacity: i < shown ? 1 : 0 }}>
@@ -329,8 +419,8 @@ const BeforeAfter: React.FC<{ f: Extract<Frame, { kind: "beforeafter" }> }> = ({
   const frame = useCurrentFrame();
   const after = frame >= sec(1.2);
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0d0d0d", padding: `${SAFE}px 56px`, fontFamily: SYS, justifyContent: "center", gap: 34 }}>
-      {f.headline ? <div style={{ color: "#fff", fontFamily: fonts.heading, fontWeight: headingWeight, fontSize: 72, lineHeight: 1.1, textAlign: "center", marginBottom: 10 }}>{f.headline}</div> : null}
+    <AbsoluteFill style={{ backgroundColor: useLook().bg, padding: `${SAFE}px 56px`, fontFamily: SYS, justifyContent: "center", gap: 34 }}>
+      {f.headline ? <div style={{ color: useLook().ink, ...head(useLook(), 72), lineHeight: 1.1, textAlign: "center", marginBottom: 10 }}>{f.headline}</div> : null}
       <BACard tag={f.before.label ?? "BEFORE"} color="#d64545" text={f.before.text} sub={f.before.sub} dim={after} />
       <div style={{ opacity: after ? 1 : 0 }}>
         <BACard tag={f.after.label ?? "AFTER"} color="#1f9d55" text={f.after.text} sub={f.after.sub} />
@@ -443,8 +533,8 @@ const Guess: React.FC<{ f: Extract<Frame, { kind: "guess" }> }> = ({ f }) => {
   const revealed = !!f.winner && frame >= sec(0.8);
   const state = (side: "a" | "b") => (!revealed ? "open" : f.winner === side ? "won" : "lost");
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0d0d0d", padding: `${SAFE}px 56px`, fontFamily: SYS, justifyContent: "center", gap: 34 }}>
-      <div style={{ color: "#fff", fontFamily: fonts.heading, fontWeight: headingWeight, fontSize: 74, lineHeight: 1.1, textAlign: "center", marginBottom: 10 }}>{f.question}</div>
+    <AbsoluteFill style={{ backgroundColor: useLook().bg, padding: `${SAFE}px 56px`, fontFamily: SYS, justifyContent: "center", gap: 34 }}>
+      <div style={{ color: useLook().ink, ...head(useLook(), 74), lineHeight: 1.1, textAlign: "center", marginBottom: 10 }}>{f.question}</div>
       <GuessCard tag="A" text={f.a} state={state("a")} label={f.label} />
       <GuessCard tag="B" text={f.b} state={state("b")} label={f.label} />
       {f.result ? (
@@ -601,15 +691,15 @@ const WallOfText: React.FC<{ f: Extract<Frame, { kind: "walloftext" }> }> = ({ f
 
 /** The doubt, the way TikTok's text tool draws it, before the screens that prove it wrong. */
 const Impossible: React.FC<{ f: Extract<Frame, { kind: "impossible" }> }> = ({ f }) => (
-  <AbsoluteFill style={{ backgroundColor: "#0d0d0d", alignItems: "center", justifyContent: "center", padding: `${SAFE}px 60px`, gap: 44 }}>
+  <AbsoluteFill style={{ backgroundColor: useLook().bg, alignItems: "center", justifyContent: "center", padding: `${SAFE}px 60px`, gap: 44 }}>
     <BoxText text={`🤷: ${f.claim} is impossible`} size={68} />
-    {f.sub ? <div style={{ fontFamily: SYS, fontSize: 44, lineHeight: 1.3, color: "#b8b8b4", textAlign: "center" }}>{f.sub}</div> : null}
+    {f.sub ? <div style={{ fontFamily: SYS, fontSize: 44, lineHeight: 1.3, color: useLook().sub, textAlign: "center" }}>{f.sub}</div> : null}
   </AbsoluteFill>
 );
 
 /** The product's screen is the post; the stakes sit on top in quotes. */
 const Game: React.FC<{ f: Extract<Frame, { kind: "game" }> }> = ({ f }) => (
-  <AbsoluteFill style={{ backgroundColor: "#0d0d0d", alignItems: "center", justifyContent: "center", gap: 60, padding: `${SAFE}px 0` }}>
+  <AbsoluteFill style={{ backgroundColor: useLook().bg, alignItems: "center", justifyContent: "center", gap: 60, padding: `${SAFE}px 0` }}>
     <BoxText text={`“${f.stakes.replace(/^["“]|["”]$/g, "")}”`} size={60} />
     <SceneView scene={f.scene} at={f.at} width={W - 40} />
   </AbsoluteFill>
@@ -623,11 +713,104 @@ const Countdown: React.FC<{ f: Extract<Frame, { kind: "countdown" }> }> = ({ f }
   const total = secondsOf(f);
   const left = Math.max(0, total - frame / FPS);
   const last = left <= 3;
+  const l = useLook();
   return (
-    <AbsoluteFill style={{ backgroundColor: "#0d0d0d", alignItems: "center", justifyContent: "center", gap: 46, padding: `${SAFE}px 0`, fontFamily: SYS }}>
-      <BoxText text={f.part ? `${f.text} pt. ${f.part}` : f.text} size={54} />
-      <div style={{ fontSize: 150, fontWeight: 800, fontVariantNumeric: "tabular-nums", letterSpacing: -2, color: last ? "#ff453a" : "#fff", background: "rgba(255,255,255,0.08)", borderRadius: 30, padding: "6px 40px" }}>{clock(left)}</div>
+    <AbsoluteFill style={{ backgroundColor: l.bg, alignItems: "center", justifyContent: "center", gap: 46, padding: `${SAFE}px 0`, fontFamily: SYS }}>
+      <BoxText text={f.part ? `${f.part ? `${f.text} pt. ${f.part}` : f.text}` : f.text} size={54} />
+      <div style={{ fontSize: 150, fontWeight: 800, fontVariantNumeric: "tabular-nums", letterSpacing: -2, color: last ? "#ff453a" : l.ink, background: l.ink === "#ffffff" ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.06)", borderRadius: 30, padding: "6px 40px" }}>{clock(left)}</div>
       <SceneView scene={f.scene} at={f.at} width={W - 40} />
+    </AbsoluteFill>
+  );
+};
+
+/** *word* in the accent, the rest as is. */
+const Marked: React.FC<{ text: string; l: Look }> = ({ text, l }) => (
+  <>
+    {text.split(/(\*[^*]+\*)/g).map((part, i) =>
+      part.startsWith("*") && part.endsWith("*") && part.length > 2 ? (
+        <span key={i} style={{ color: l.accent, fontStyle: l.italicSecond ? "italic" : "normal", fontFamily: l.italicSecond ? l.heading : undefined, textDecoration: l.italicSecond ? "underline" : "none", textDecorationThickness: 3, textUnderlineOffset: 8 }}>
+          {part.slice(1, -1)}
+        </span>
+      ) : (
+        <React.Fragment key={i}>{part}</React.Fragment>
+      )
+    )}
+  </>
+);
+
+/** A numbered carousel page: the series and page on top, the two-line title, a line under it, then the rows landing one by one. */
+const ListPage: React.FC<{ f: Extract<Frame, { kind: "list" }> }> = ({ f }) => {
+  const l = useLook();
+  const frame = useCurrentFrame();
+  const shown = reveal(frame, f.rows.length, 0.35);
+  const [first, ...rest] = f.title.split("\n");
+  return (
+    <AbsoluteFill style={{ backgroundColor: l.bg, color: l.ink, padding: `${SAFE}px 76px`, fontFamily: SYS }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontFamily: MONO, fontSize: 30, letterSpacing: 4, textTransform: "uppercase" }}>
+        <span>{f.series}</span>
+        {f.page && f.pages ? <span>{`${String(f.page).padStart(2, "0")} / ${String(f.pages).padStart(2, "0")}`}</span> : null}
+      </div>
+      <div style={{ width: 90, height: 7, background: l.accent, marginTop: 16 }} />
+      <div style={{ ...head(l, 118), marginTop: 70 }}>
+        <div>{first}</div>
+        {rest.length ? <div style={{ color: l.accent, fontStyle: l.italicSecond ? "italic" : "normal" }}>{rest.join(" ")}</div> : null}
+      </div>
+      {f.sub ? <div style={{ marginTop: 40, fontFamily: MONO, fontSize: 30, lineHeight: 1.45, color: l.sub }}>{f.sub}</div> : null}
+      <div style={{ marginTop: 44, borderTop: `2px solid ${l.line}` }}>
+        {f.rows.map((row, i) => (
+          <div key={i} style={{ display: "flex", gap: 34, alignItems: "baseline", padding: "30px 0", borderBottom: `2px solid ${l.line}`, opacity: i < shown ? 1 : 0 }}>
+            <span style={{ fontFamily: MONO, fontSize: 30, color: l.sub, width: 46, flexShrink: 0 }}>{String(i + 1).padStart(2, "0")}</span>
+            <span style={{ fontSize: 44, lineHeight: 1.3, fontWeight: 500 }}>
+              <Marked text={row} l={l} />
+            </span>
+          </div>
+        ))}
+      </div>
+      <div style={{ position: "absolute", left: 76, right: 76, bottom: SAFE, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <LogoFit w={260} h={46} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** [slot] set lighter, so a template reads at a glance. */
+const Slots: React.FC<{ text: string; l: Look }> = ({ text, l }) => (
+  <>
+    {text.split(/(\[[^\]]+\])/g).map((part, i) => (part.startsWith("[") ? <span key={i} style={{ color: l.sub, fontWeight: 400 }}>{part}</span> : <React.Fragment key={i}>{part}</React.Fragment>))}
+  </>
+);
+
+/** A one-page swipe file: a label, the title, a line under it, then numbered lines in groups, small and dense, made to be saved. */
+const Swipe: React.FC<{ f: Extract<Frame, { kind: "swipe" }> }> = ({ f }) => {
+  const l = useLook();
+  let n = 0;
+  return (
+    <AbsoluteFill style={{ backgroundColor: l.bg, color: l.ink, padding: `${SAFE}px 64px`, fontFamily: SYS }}>
+      {f.label ? <div style={{ fontFamily: MONO, fontSize: 26, letterSpacing: 5, textTransform: "uppercase", color: l.sub }}>{f.label}</div> : null}
+      <div style={{ ...head(l, 84), marginTop: 20 }}>{f.title}</div>
+      {f.sub ? <div style={{ marginTop: 18, fontSize: 32, lineHeight: 1.35, color: l.sub }}>{f.sub}</div> : null}
+      {f.groups.map((g, gi) => (
+        <div key={gi} style={{ marginTop: 40 }}>
+          <div style={{ borderTop: `3px solid ${l.ink}`, paddingTop: 16, display: "flex", gap: 18, alignItems: "baseline" }}>
+            <span style={{ fontSize: 26, fontWeight: 800, letterSpacing: 3, textTransform: "uppercase" }}>{g.name}</span>
+            {g.note ? <span style={{ fontSize: 24, color: l.sub }}>{g.note}</span> : null}
+          </div>
+          {g.lines.map((line, i) => {
+            n += 1;
+            return (
+              <div key={i} style={{ display: "flex", gap: 24, padding: "16px 0", borderBottom: `1px solid ${l.line}` }}>
+                <span style={{ fontSize: 24, color: l.sub, width: 34, flexShrink: 0, paddingTop: 5 }}>{n}</span>
+                <span style={{ fontSize: 33, lineHeight: 1.32, fontWeight: 500 }}>
+                  <Slots text={line} l={l} />
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      ))}
+      <div style={{ position: "absolute", left: 64, right: 64, bottom: SAFE, display: "flex", justifyContent: "flex-end" }}>
+        <LogoFit w={240} h={42} />
+      </div>
     </AbsoluteFill>
   );
 };
@@ -670,6 +853,10 @@ const FrameView: React.FC<{ f: Frame }> = ({ f }) => {
       return <Game f={f} />;
     case "countdown":
       return <Countdown f={f} />;
+    case "list":
+      return <ListPage f={f} />;
+    case "swipe":
+      return <Swipe f={f} />;
   }
 };
 
@@ -677,6 +864,7 @@ export const Post: React.FC<{ post: PostSpec }> = ({ post }) => {
   let from = 0;
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
+      <LookContext.Provider value={LOOK[post.look ?? "dark"] ?? LOOK.dark}>
       <FontsReady>
         {post.frames.map((f, i) => {
           const frames = sec(secondsOf(f));
@@ -689,6 +877,7 @@ export const Post: React.FC<{ post: PostSpec }> = ({ post }) => {
           );
         })}
       </FontsReady>
+      </LookContext.Provider>
     </AbsoluteFill>
   );
 };
