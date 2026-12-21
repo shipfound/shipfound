@@ -16,7 +16,8 @@ Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (st
    1. Search Console, the site's property, Performance, Search results, last 28 days, Pages.
    2. For each of the top 15 pages by impressions, open it and read its Queries: each search with its clicks, impressions, CTR and position.
    3. Compare with the previous period for each page's clicks.
-   4. Call `seo_read` with them as `rows` and `prev`.
+   4. The questions, which 28 days mostly miss: Performance, date range **Last 16 months**, Queries, a Query filter **Custom (regex)** with the pattern in `seo_read`'s `questions` description (a question word first, or 8 words and more), and Pages for each. Up to 300, most impressions first.
+   5. Call `seo_read` with them as `rows`, `prev` and `questions`.
    - When the site has no Search Console property, or the founder's Google account has no access to it, say so and carry on with steps 3 and 4: the crawl and the AI answers still make a set.
    - **Bing**: read with the key when Bing is connected. When it is not connected, offer `bing_connect` once (Bing Webmaster Tools, Settings, API access): ChatGPT search reads Bing's results.
    - **Bing AI Performance**: in the founder's Chrome, open Bing Webmaster Tools, the site, AI Performance, and read the searches that bring AI assistants (Copilot and others) to the site, with the pages they cite. Use them in this week's work: a cited page gets its search in the rewrite (step 5), and a search with no page of its own is a new page (step 8).
@@ -32,6 +33,7 @@ Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (st
    - the H1 says the same thing as the title;
    - never change the URL.
    One PR for all of them, `shipfound/seo-titles-<week>`, with a table: page, search, position, impressions, click rate now, the old title and the new one.
+   - **Answers** (`answer`, in the same PR): a question Google already shows the page for. Answer it in the page's first two sentences, in the question's own words, then a short section with the question as its H2. Keep the title unless the question is the page's best search. Add it to the table.
 6. **Internal links** (`links`). For each target, add 3 to 5 links from the source pages `seo_set` gives, in a sentence where the anchor (the target's own best search) reads naturally. At most one link to a target per page, never in the navigation or footer. The PR's table, source → anchor → target, is what the founder approves.
 7. **Refresh** (`refresh`). For the page that lost clicks, read the searches it ranks for (the Google read), then:
    - update what is out of date (facts, dates, screenshots, prices);
@@ -74,9 +76,10 @@ Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (st
 15. Record every change with `record_action`. Use the action's `record` as `meta`, leaving out what is not a plain value: it holds the page (`page`) and the week (`set`), so grow knows this week's set shipped. Shipfound adds the page's numbers now and the site's clicks from the stored Search Console read, which the 28- and 56-day reads compare against.
     - `module`: FIXES for site fixes, CONTENT for pages, FIXES for the rest. `kind`: PR.
     - When one PR changes several pages, record one action per page, with `url` the PR's URL plus `#` and the page's path.
-16. `seo_set` also returns `reads`: the changes shipped before, read at 28 and 56 days against the whole site. Say them plainly: "up", "down" or "flat" against the site. When several changes shipped on one page in the same 28 days, say none of them alone moved it.
+16. `seo_set` also returns `brand`, after a launch in the last 90 days: searches with the product's name in the read before the launch and in the latest. Say it in one line, the launch and both numbers ("Searches for <brand>: 50 a month before <launch>, 220 now"). Null: say nothing.
+17. `seo_set` also returns `reads`: the changes shipped before, read at 28 and 56 days against the whole site. Say them plainly: "up", "down" or "flat" against the site. When several changes shipped on one page in the same 28 days, say none of them alone moved it.
     - A title or snippet change shows on Google, not on the site, so it cannot be split by visitor. It is read before and after against the whole site's change; that is its control.
-17. Summarise:
+18. Summarise:
     - what was changed, as PRs (claimed until merged and live);
     - what waits for the founder (a thin page's fate);
     - the reads of earlier changes.
