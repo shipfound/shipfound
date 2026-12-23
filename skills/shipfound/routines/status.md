@@ -10,7 +10,7 @@ Input: an optional module filter (fixes, content, index, listings, communities, 
 
 1. Call `workspace` with `repo`: the balance (the free credit left and when it ends, and what was paid), access summary, tracking state, links.
 2. Call `shipped` with `{}`, or `{ module }` with the module in upper case if the founder named one. Count by state (VERIFIED, CLAIMED, FAILED) and by module.
-3. Call `customers_brought`. When a payment provider is connected, say in one line who Shipfound brought this month and through what. With none connected, offer `payments_connect` once: it is free, and Shipfound takes no cut.
+3. Call `customers_brought`. When a payment provider is connected, say in one line who Shipfound brought this month and through what. With none connected, say nothing about it.
 4. If a tracking PR is recorded, or `workspace` shows tracking installed but not confirmed, call `tracking_check` and report what it has and has not seen (events, crawler hits, goals).
 5. Print:
    - Balance: "$23.40 left, $4.10 of it the free $10 until Nov 30."
