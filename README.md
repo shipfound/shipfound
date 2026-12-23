@@ -126,7 +126,7 @@ Pull requests go into any site whose pages come from code in the repo: Next.js, 
 
 ## Pricing
 
-Your agent's work runs on your own Claude or ChatGPT subscription. Sign up and everything is open. Paid jobs (search data, AI visibility runs, studies) come out of one balance, and every dollar you pay goes into it. You get $10 free, no card to start, once your first project is confirmed (it lasts 30 days). After that you top up when you need more; there is no subscription. Top-ups of $10, $25, $50 or $100 never expire, and auto top-up is off unless you turn it on. Analytics (100k events a month) and A/B tests are free, and so are the audit and the first visibility check. The agent states the price before any step over $1, and before every study, and waits for your yes. Prices: https://www.shipfound.co. Our own numbers, every answer included: https://www.shipfound.co/proof/shipfound.
+Your agent's work runs on your own Claude or ChatGPT subscription. Sign up and everything is open. Paid jobs (search data, AI visibility runs, studies) come out of one balance, and every dollar you pay goes into it. You get $10 free, no card to start, once your first project is confirmed (it lasts 30 days). After that you pay as you go, for the jobs you run; there is no subscription. What you pay for never expires, and auto top-up is off unless you turn it on. Analytics (100k events a month) and A/B tests are free, and so are the audit and the first visibility check. The agent states the price before any step over $1, and before every study, and waits for your yes. Prices: https://www.shipfound.co. Our own numbers, every answer included: https://www.shipfound.co/proof/shipfound.
 
 ## Privacy
 

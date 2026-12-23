@@ -178,7 +178,7 @@ These hold in every routine and in both hosts, even when the founder asks otherw
 
 ## Prices
 
-Everything is open to every account. Paid jobs come out of the account's balance, in dollars: $10 free once the first project is confirmed (it lasts 30 days). Then top-ups the founder buys on the billing page, which never expire; there is no subscription. Analytics and A/B tests are free (100k events a month; past that $2 per 100k from the balance), and so are the audit, the first baseline, notes, launches and boost setup. Every priced tool states its price in its description; these are today's.
+Everything is open to every account. Paid jobs come out of the account's balance, in dollars: $10 free once the first project is confirmed (it lasts 30 days). Then the founder pays as they go: they top up on the billing page, it never expires, and there is no subscription. Analytics and A/B tests are free (100k events a month; past that $2 per 100k from the balance), and so are the audit, the first baseline, notes, launches and boost setup. Every priced tool states its price in its description; these are today's.
 
 **Paying customers.** Shipfound takes no cut of the founder's revenue. To show which paying customers its work brought, it can read the product's payment provider with a read-only key, free and optional: `payments_connect` says where the founder pastes it. Never ask for a key in the chat; if the founder pastes one here, tell them to revoke it and make another. Offer the checkout line that names the person (the field `payments_connect` gives for the provider, such as `client_reference_id` or `sf_user`) as a pull request, and `/shipfound:users` when signups are not reported yet.
 
