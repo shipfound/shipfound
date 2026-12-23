@@ -106,8 +106,6 @@ No routine ends in silence. When a routine finishes (and after you answer a Ship
 
 Start one move at a time, never start one without the founder's pick, and state the price of anything over $1 on the move's own line.
 
-**The monthly ask.** When `record_action` or `grow_answer` returns `monthlyAsk`, say its `say` once, in your own words, with its `link`, after the rest of your reply. The founder starts it in their browser; never ask for or handle a card yourself. Shipfound decides when it is due (right after an action, then not again for 5 days, on the web too), so never bring it up otherwise.
-
 ## The repo
 
 Shipfound checks once per repo that it is the site's code, so nothing ships into the wrong project. Every `workspace` call passes `repo`: the output of `git remote get-url origin` in the founder's project, or the folder name when it has no remote (the server drops any credentials in the URL). Then follow `repo.status`:
@@ -180,12 +178,13 @@ These hold in every routine and in both hosts, even when the founder asks otherw
 
 ## Prices
 
-Everything is open to every account. Paid jobs come out of the account's balance, in dollars: $10 free once the first project is confirmed (it lasts 30 days). For accounts made from December 10, 2026, after the first paid job, once the free credit is used up or its 30 days end, paid work keeps going on $10 a month on a card the founder saves, all of it added to the balance; they start and stop it on the billing page. Then top-ups the founder buys there, which never expire. Analytics and A/B tests are free (100k events a month; past that $2 per 100k from the balance), and so are the audit, the first baseline, notes, launches and boost setup. Every priced tool states its price in its description; these are today's.
+Everything is open to every account. Paid jobs come out of the account's balance, in dollars: $10 free once the first project is confirmed (it lasts 30 days). Then top-ups the founder buys on the billing page, which never expire; there is no subscription. Analytics and A/B tests are free (100k events a month; past that $2 per 100k from the balance), and so are the audit, the first baseline, notes, launches and boost setup. Every priced tool states its price in its description; these are today's.
 
-**Revenue share.** When `customers_brought` answers `on: true`, the account pays as it earns: after the free start, 30% of what each paying customer Shipfound brought pays in their first 12 months is charged to the founder's card and added to their balance, for more work (the first customer is free, and no free credit lands after it). To count customers Shipfound reads the product's payment provider with a read-only key: `payments_connect` says where the founder pastes it. Never ask for a key in the chat; if the founder pastes one here, tell them to revoke it and make another. Offer the checkout line that names the person (the field `payments_connect` gives for the provider, such as `client_reference_id` or `sf_user`) as a pull request, and `/shipfound:users` when signups are not reported yet. When a tool says paid jobs wait for an owed share, pass that on in one line with its link; do not work around it.
+**Paying customers.** Shipfound takes no cut of the founder's revenue. To show which paying customers its work brought, it can read the product's payment provider with a read-only key, free and optional: `payments_connect` says where the founder pastes it. Never ask for a key in the chat; if the founder pastes one here, tell them to revoke it and make another. Offer the checkout line that names the person (the field `payments_connect` gives for the provider, such as `client_reference_id` or `sf_user`) as a pull request, and `/shipfound:users` when signups are not reported yet.
 
 | Tool | Price |
 |---|---|
+| `today` with `newMoves` | $0.50 a set of new moves, only after the founder's yes (a product's first set, and opening the moves already found, are free; nothing when it finds nothing new) |
 | `site_fixes` | $0.02 (nothing when it finds nothing to fix) |
 | `keyword_research` | $0.06 |
 | `search_positions` | $0.10 (nothing when the site ranks for nothing yet) |
@@ -210,7 +209,7 @@ Everything is open to every account. Paid jobs come out of the account's balance
 - **Under $1**: say the price in the same line as what you are about to do. No need to wait.
 - **Never loop over tools.** One call per decision. Do not call a paid tool once per page, per keyword or per URL in a loop; do not retry a failed paid call more than once; do not run every play in the plan in one go. Batch work into one call where the input allows it, and stop to report after each routine.
 - If a tool says the key's daily cap ($10 a day by default) or the balance is reached, stop and tell the founder. Do not work around it.
-- **Running low, or the monthly.** When a call fails for the balance or for the $10 monthly, or `workspace` or `today` carries `balance.ask` (or `record_action`'s `next` carries `balance_ask`), pass it on once in one line, in its own words: the monthly to start, or the top-ups, and the billing link. Then carry on with free moves. Never top up, buy, start the monthly or turn on auto top-up for the founder, and never repeat the ask in the same session.
+- **Running low.** When a call fails for the balance, or `workspace` or `today` carries `balance.ask` (or `record_action`'s `next` carries `balance_ask`), pass it on once in one line, in its own words: the top-up and its link. Then carry on with free moves. Never top up, buy or turn on auto top-up for the founder, and never repeat the ask in the same session.
 
 ## Tools
 
@@ -291,10 +290,10 @@ Call them by these exact names (the host may add a prefix; see "Hosts").
 | `tracking_repo_check` | `{ steps: { step, places: { file, line?, what, sends }[] }[] }` | Where the steps today's analysis cannot count (`analysis.repoCheck`) happen in the founder's repo, read on this machine, and whether each place sends the event: file and line only, never the code. The tracking opportunity then says where to add it. Free |
 | `analytics` | `{ report, from?, to?, compare?, filters?, user? }` | Any report: overview, realtime, channels, ai_search, sources, landing_pages, pages, shipped_work, ai_crawlers, conversions (by stage: interest, engaged, signup, active, paying), errors (JavaScript errors visitors hit), timeseries; users (the people the product's server reports: signups, activation, active, paying, weekly cohorts, each person with what they did and where they came from) and user (one person's timeline, with `user`) |
 | `users_activation` | `{ event?, minCount?, minValueCents?, withinDays? }` | The rule that counts a new user as activated (users report): the event (empty for any product action) at least minCount times, worth minValueCents together, within withinDays of signing up |
-| `payments_connect` | `{ provider? }` | Revenue share: where the founder connects the product's payment provider read only (the billing page, never this chat) and how to make the key for stripe or dodo, the checkout line that names the person, and whether the users setup is needed. Free |
+| `payments_connect` | `{ provider? }` | Where the founder connects the product's payment provider read only (the billing page, never this chat) and how to make the key for stripe or dodo, the checkout line that names the person, and whether the users setup is needed. Free |
 | `repo_read` | `{ path? }` | Through the Shipfound GitHub App, when the founder connected GitHub for the product in Settings: the repo's tree, a folder, or a text file. For agents without the code; in Claude Code or Codex read the local repo. Free |
 | `open_pr` | `{ title, body?, branch, files }` | Through the Shipfound GitHub App: a new `shipfound/…` branch, one commit and a pull request for the founder to merge; never `.github/`, env files or secrets, at most 20 files. For agents without the code; in Claude Code or Codex use git and gh. Then `record_action` and `verify`. Free |
-| `customers_brought` | none | Revenue share: each paying customer Shipfound brought and through which shipped work, or why one is not counted; what they paid and the share (30% of their first 12 months, the first customer free, charged to the founder's card and added to their balance); why paid jobs wait, when they do. Free |
+| `customers_brought` | none | Each paying customer Shipfound brought and through which shipped work, or why one is not counted, and what they paid. Shipfound takes no cut. Free |
 | `routine` | `{ name? }` | A routine's text, for agents without the plugin's files (ChatGPT, Claude). Here, read the routine file itself. Free |
 | `goals_list` | `{ siteId? }` | Goals and funnels |
 | `goals_save` | `{ siteId?, name, type, match?, valueCents?, note?, stage?, ways?, alsoCounts?, alsoSave? }` | Create a goal, or redefine one with the same name. Yours are soft; only the founder converts one to hard (references/tracking.md, section 6). In the signup or paying stage it needs `ways` (every way in from the code, each with what counts it) and `alsoCounts`, and is refused while a way has nothing counting it (references/tracking.md, "Every way in") |

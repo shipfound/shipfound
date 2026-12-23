@@ -233,7 +233,7 @@ const NOT_TOOLS = new Set([
   "resume_keywords",
   "keep_paused",
   "too_few",
-  // SKILL.md revenue share: the checkout fields that name the person
+  // SKILL.md paying customers: the checkout fields that name the person
   "client_reference_id",
   "sf_user",
   // tripwire.md: the ladder's rung ids
