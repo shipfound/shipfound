@@ -77,7 +77,7 @@ Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (st
     - `module`: FIXES for site fixes, CONTENT for pages, FIXES for the rest. `kind`: PR.
     - When one PR changes several pages, record one action per page, with `url` the PR's URL plus `#` and the page's path.
 16. `seo_set` also returns `brand`, after a launch in the last 90 days: searches with the product's name in the read before the launch and in the latest. Say it in one line, the launch and both numbers ("Searches for <brand>: 50 a month before <launch>, 220 now"). Null: say nothing.
-17. `seo_set` also returns `reads`: the changes shipped before, read at 28 and 56 days against the whole site. Say them plainly: "up", "down" or "flat" against the site. When several changes shipped on one page in the same 28 days, say none of them alone moved it.
+17. `seo_set` also returns `reads`: the changes shipped before, read at 28 and 56 days against the whole site. Say them plainly: "up", "down" or "flat" against the site; a page that had no clicks before (`fromZero`) by its clicks now ("0 to 12 clicks"), never a percentage. When several changes shipped on one page in the same 28 days, say none of them alone moved it.
     - A title or snippet change shows on Google, not on the site, so it cannot be split by visitor. It is read before and after against the whole site's change; that is its control.
 18. Summarise:
     - what was changed, as PRs (claimed until merged and live);
