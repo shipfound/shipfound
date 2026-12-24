@@ -7,7 +7,7 @@ Input: none needed.
 ## Procedure
 
 1. Call `workspace` with `repo` (SKILL.md, "The repo").
-   - It answers with a site: the founder is signed in. Go to step 4.
+   - It answers with a site: the founder is signed in, to the account in `account.email`. If they ran this routine themselves, or said the project is on another account, go to "Another account". Otherwise go to step 4.
    - It says you are not signed in, and a `sign_in` tool is there: go to step 2.
    - There is no `workspace` tool, or it fails with an auth error: go to step 3.
 2. **Sign in this machine.** The browser stays on shipfound.co the whole way.
@@ -22,6 +22,15 @@ Input: none needed.
 
    Then stop and wait for the founder.
 4. Say, in one line, which site the founder works on, the balance, and whether there is an audit yet (from `workspace`). If `repo` is not CONFIRMED, do what SKILL.md, "The repo", says first. If you were running another routine, carry on with it now from where you stopped; do not ask the founder to start it again. If you were not in another routine, do the hand-over (SKILL.md): offer the next move.
+
+## Another account
+
+A founder can have more than one Shipfound account, and this machine is signed in to one at a time. Never tell them only that they are signed in already, and never offer to add a site here that they say is on another account.
+
+1. Ask once, one question with two choices: "This computer is signed in to Shipfound as <account.email>. Keep it, or switch to another account?" Skip the question when they already asked to switch. Keep it: go to step 4 above.
+2. Switch: call `sign_in` with `switch` true (and `client` as above). It signs this machine out and answers **OPEN_LINK**. Open the `url` and print it as in step 2 above, and tell them in one line: the page says which account it is signed in to; if it is not the one they want, choose Use another account there; then check the code, pick the site and choose Allow.
+3. Call `sign_in` again, without `switch`, until **SIGNED_IN**, and say which `account` this machine is on now. Then call `workspace` with `repo` and go to step 4 above. This conversation is on the new account; others open on this machine need a new one. If they choose Deny or stop, this machine stays signed out: say so, and that the login routine signs it back in.
+4. `sign_in` says there is nothing to switch (Codex, an API key): do what it says.
 
 If the founder has no Shipfound account yet, the approval page sends them to Sign in, where Create one makes the account and the verification email brings them back to the approval page; they add their site there once the email is verified. Keep calling `sign_in` meanwhile: the code lasts 30 minutes. If they say the email has not come, the approval page has Send it again.
 
