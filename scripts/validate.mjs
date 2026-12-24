@@ -182,6 +182,7 @@ const TOOLS = {
   writing_check: 0,
   notes_save: 0,
   listing_skip: 0,
+  startup_page: 0,
   errors_skip: 0,
   launch_targets: 0,
   launch_prep: 0,

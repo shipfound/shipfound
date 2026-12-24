@@ -4,7 +4,7 @@ Listings on directories, marketplaces and, when the founder asks, review sites, 
 
 Follow [../references/verification.md](../references/verification.md).
 
-Input: an optional site the founder named, or "marketplaces".
+Input: an optional site the founder named, "marketplaces", or "badge" (go straight to "The Shipfound badge" below).
 
 ## Procedure
 
@@ -20,6 +20,18 @@ Input: an optional site the founder named, or "marketplaces".
 6. Go straight to the next one on the list: "Next: SaaSHub. Fill it now?" Keep going one after another until the list is done or the founder stops; when it is done, offer `listing_targets` again for the next batch.
 7. Awesome lists (the `github: true` targets): prepare the fork, branch and one-line entry, and give the founder the `gh pr create` command to run (or the issue link, when the target's note says the list takes suggestions by issue). Record it once they have opened it, with `url` the PR or issue. Opening a PR on someone else's repository is posting in public, so the founder runs it.
 8. When the batch is done or the founder stops, the hand-over (SKILL.md): offer the next move.
+
+## The Shipfound badge
+
+Every product on Shipfound has a free page on shipfound.co/startups. The badge on the founder's site moves it to the top for as long as it is up.
+
+1. Call `startup_page`. If its `next` says the page is off, not listed yet, or the badge is already live, say that in one line and stop.
+2. Pick the badge that fits the footer's background: `badge.light` on a light one, `badge.dark` on a dark one. Use the HTML as it is; only change its syntax to the site's (JSX, Vue, a template). Keep the link address and the image address. The founder may add `rel="nofollow"` to the link: it counts the same.
+3. Put it in the home page's footer, next to the other links or badges, where it does not push anything important down. With the site's code in this repo: one branch, one PR, with a preview, like every other change (SKILL.md). With a site builder (Webflow, Framer, WordPress, Wix, Shopify, Squarespace): give the founder the HTML and the exact place to paste it, an embed or custom HTML block in the footer.
+4. `record_action` with `module` LISTINGS, `kind` PR (or PAGE when it was pasted in a builder), `title` "Shipfound badge", `url` the PR (or the live page), `liveUrl` the home page, `meta: { type: "startup_badge" }`.
+5. Once it is deployed, call `startup_page` with `check: true` and say what it found. Until it says the badge is live, never say the product has the featured spot; the site is also read every day by itself.
+
+When `follow` is false, say `followNext` in one line: that, not the badge, is what makes the link dofollow.
 
 Without browser tools, give the founder the URLs and the field values to paste, and record nothing until they say it is submitted.
 
