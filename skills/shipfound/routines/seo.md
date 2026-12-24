@@ -12,13 +12,14 @@ Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (st
 
 ### Reading what search shows
 
-2. Read Search Console in the founder's browser, where they are already signed in, once a week: the changes shipped before are read against it at 28 and 56 days. When the last read is under 6 days old, skip to step 3.
+2. Read Search Console in the founder's browser, where they are already signed in, once a week: the changes shipped before are read against it at 28 and 56 days. When the last read is under 6 days old, skip to step 3. When `seo_read` with nothing answers with `source` "api", Shipfound reads it itself: only the questions (4) still need the browser.
    1. Search Console, the site's property, Performance, Search results, last 28 days, Pages.
    2. For each of the top 15 pages by impressions, open it and read its Queries: each search with its clicks, impressions, CTR and position.
    3. Compare with the previous period for each page's clicks.
    4. The questions, which 28 days mostly miss: Performance, date range **Last 16 months**, Queries, a Query filter **Custom (regex)** with the pattern in `seo_read`'s `questions` description (a question word first, or 8 words and more), and Pages for each. Up to 300, most impressions first.
    5. Call `seo_read` with them as `rows`, `prev` and `questions`.
    - When the site has no Search Console property, or the founder's Google account has no access to it, say so and carry on with steps 3 and 4: the crawl and the AI answers still make a set.
+   - **Google's AI answers**: `seo_read` returns `googleAi` when Shipfound can read the site's Search Console: how often Google's AI answers showed the site's pages, and the clicks. Tell the founder in one line, with the most shown page. It is already part of Google's totals, so never add the two, and Google gives no searches or positions for it. When `seo_read` returns `askAccess` instead, ask the founder once to add its `email`, with its `why` and `steps`; they press Add themselves. Carry on with the set whatever they answer.
    - **Bing**: read with the key when Bing is connected. When it is not connected, offer `bing_connect` once (Bing Webmaster Tools, Settings, API access): ChatGPT search reads Bing's results.
    - **Bing AI Performance**: in the founder's Chrome, open Bing Webmaster Tools, the site, AI Performance, and read the searches that bring AI assistants (Copilot and others) to the site, with the pages they cite. Use them in this week's work: a cited page gets its search in the rewrite (step 5), and a search with no page of its own is a new page (step 8).
 3. Call `seo_crawl`. It reads every page in the sitemap, the most shown first.
