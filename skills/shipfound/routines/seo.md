@@ -54,12 +54,11 @@ Input, optional: `read` (step 2 only), `crawl` (step 3 only), `programmatic` (st
     - evidence: an answer page with the product's own facts for that question;
     - entity: the pages in step 10, and the entity checks in `site_fixes`.
 12. **Comparison titles** (`comparison_titles`): each page in `detail` puts the product first ("<product> vs <rival>"). Change its title, meta title and H1 to start with the rival ("<rival> vs <product>: ..."), 60 characters at most; never the URL. Add them to the step 5 PR, in its table, so they are read at 28 and 56 days like a rewrite.
-    **Glossary batch** (`glossary`), every week: 12 to 15 terms, one pull request.
-    1. Find the terms: the words in `content_brief`'s `rules.buyerLanguage` for the product's topic, the "what is ..." searches in the Google read, and the terms the site's own pages use without defining them.
-    2. Drop each term the site already has a page for (check `/glossary/` and the sitemap), and each term only the product uses.
-    3. For each term: `content_brief` with type `glossary_term` ($0.10 each), write it as routines/write.md says, then `check_content`. Every page opens with a 40 to 60 word answer to "what is <term>".
-    4. One PR, `shipfound/glossary-<week>`, with the glossary index linking every term, and each term linking to one product page where it fits.
-    Say the price first: $0.10 a term, $1.20 to $1.50 a batch.
+    **Glossary pages** (`glossary`), only when the set has it: the terms in `detail`, each with its `proof` that people ask what it means. A week with no such term has no batch; never add a term without a proof (founder, Dec 24).
+    1. Drop each term the site already has a page for (check `/glossary/` and the sitemap), and each term only the product uses.
+    2. For each term left: `content_brief` with type `glossary_term` ($0.10 each), write it as routines/write.md says, then `check_content`. Every page opens with a 40 to 60 word answer to "what is <term>".
+    3. One PR, `shipfound/glossary-<week>`, with the glossary index linking every term, and each term linking to one product page where it fits. Its record carries the action's `record` with `topics`, the terms written, so none is offered again.
+    Say the price first: $0.10 a term, for the terms in `detail`.
 13. **Bing** (`bing`): the same rewrite as step 5, for Bing's search.
     **Directories** (`directories`), only in a product's first sets, once: the first directories left, in `detail` (name, host, submit `url`, `citedForYou`: how often the AI answers to this product's buyer questions cite it). Fill each in the founder's Chrome as routines/list.md says, from step 3; the founder presses submit. Record each with `module` LISTINGS, the action's `record` as `meta` with `site` set to the directory's host. Once the first batch is done, the set leaves directories out and grow offers them as a move like any other.
 14. **From this week's studies** (`study`): at most four, each with its `key`, `command` and `link`: the idea, the pattern, and up to two from the study's search lens (searches others rank for that the site does not, a kind of page that brings them visits, a list AI answers cite for them). The lens's Google visits are estimates from outside: say so once.
