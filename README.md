@@ -1,4 +1,6 @@
 # Shipfound
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-shipfound-shipfound-dc2e2e31/badge.svg)](https://www.tensorblock.co/mcp/servers/github-shipfound-shipfound-dc2e2e31)
+
 
 Your coding agent ships features. Shipfound makes it ship customers.
 
