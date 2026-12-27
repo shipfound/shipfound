@@ -104,6 +104,10 @@ No routine ends in silence. When a routine finishes (and after you answer a Ship
 4. Start the move picked at its routine's first step. Picking a number whose line named the price is the yes the price rule asks for. When the founder says they are done for now, stop and say how to pick up later: grow, the way their host runs it.
 5. Inside a batch (listings, glossary terms, review replies), finish the item, then go straight to the next one in the batch before asking about a different move.
 
+**Save where a job stands.** A session can close at any step, and the next one knows only what was saved. For a move the founder picked, once a step leaves something behind (a branch, a pull request, a draft, a filled form) and steps are left, call `job_save` with the move's `key`, its `title` and `command`, everything `done`, everything `left` with the next step first, and `where` the work is. Save again after each such step, and after a `record_action` when steps are still left; `finished: true` when the job is over. A step whose outcome you could not see (a timeout while opening a pull request) goes in `left` as "check whether the pull request opened", never in `done`. A job of one step needs no save. Nothing to tell the founder.
+
+A move with `unfinished` is such a job, offered first the next time. Start it only when the founder picks it. Look at each thing in `unfinished.where` first (is the branch there, is the pull request open or merged, are the drafts there), never do again what is already there, and carry on from the first step left. Before sending, posting or opening anything again, check that the first try did not go through.
+
 Start one move at a time, never start one without the founder's pick, and state the price of anything over $1 on the move's own line.
 
 ## The repo
@@ -246,6 +250,7 @@ Call them by these exact names (the host may add a prefix; see "Hosts").
 | `ideas_replies_save` | `{ key, replies }` | Only when the founder asks you to write a reply yourself: save one reply per person (`url` from `ideas_replies`, `text` written to what they said) to Assisted posts; two alike are refused. Returns the Assisted posts link; the founder posts from there, and you never open X or Reddit for these. Free |
 | `today` | `{ repoCommits?, features? }` (the week's commits to the product and the features shipped, Shipfound's own PRs left out) | What grow shows: `happened` since the last session, `due` (tests with a verdict, work to verify), the one `offer` with its `key`, `after` and `resting`, `research` when it started the week's free study of products a step ahead, and `ideas` when it started the week's free feature ideas study. Logs the offer |
 | `grow_answer` | `{ key, answer: "yes" \| "no" \| "done", said?, title? }` | The founder's answer to a move. A no rests it for 7 days; done (already done or fixed) closes it for good |
+| `job_save` | `{ key, title?, command?, done?, left?, where?, finished? }` | Where a picked job stands, so a session that closes midway is picked up, not started over ("Save where a job stands"). Free |
 | `first_wins` | `{ done? }` | The wins the founder saw at signup, still open, each with its `steps`: grow's `FIRST:wins` move. Do them one at a time (a fix or page as its own PR, the buyer reply drafted in their Chrome for them to post), then pass `done` for each. Free |
 | `grow_notes` | | What grow's judge reads every day: the founder's rules and facts, what Shipfound learned about them, and today's open question. Free |
 | `grow_notes_save` | `{ text?, question?, remove? }` | Keep a rule or fact the founder states, or their answer to grow's question (`question: true`); `remove` a note by id. The founder edits them in the results app. Free |

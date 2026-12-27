@@ -85,6 +85,7 @@ const TOOLS = {
   plan: 0,
   today: 0,
   grow_answer: 0,
+  job_save: 0,
   grow_notes: 0,
   grow_notes_save: 0,
   site_fixes: 2,
