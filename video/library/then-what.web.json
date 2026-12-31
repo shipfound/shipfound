@@ -1,0 +1,83 @@
+{
+  "ad": "then-what",
+  "side": "web",
+  "context": {
+    "buyer": "someone who just opened an online store on their own",
+    "moment": "The store is live, they refresh the orders page all evening",
+    "cost": "The work of months sits there and nobody comes",
+    "change": "People find it, ask, and buy",
+    "from": "Example. Name the review, post, angle or page you read it in"
+  },
+  "product": "Acme",
+  "label": "acme.com",
+  "hook": {
+    "line": "You opened\n*an online store.*",
+    "turn": "Then what?",
+    "cheer": "It's open!",
+    "nothing": "0 orders",
+    "picture": {
+      "kind": "page",
+      "url": "yourstore.example",
+      "title": "Orders",
+      "button": "+ Add",
+      "rows": [
+        { "name": "Ceramic mug", "value": "$24", "tag": "In stock" },
+        { "name": "Linen apron", "value": "$48", "tag": "In stock" },
+        { "name": "Oak board", "value": "$65", "tag": "In stock" }
+      ]
+    }
+  },
+  "open": { "line": "Connect Acme.", "tile": "Your\nstore", "sticker": "Free for {n} days", "count": 14 },
+  "scenes": [
+    {
+      "kind": "feed",
+      "name": "Shoppers",
+      "icon": "user",
+      "caption": "See who wants it.",
+      "tag": "Ready!",
+      "rows": [
+        { "text": "Looked at three mugs", "icon": "user" },
+        { "text": "Read your story page", "icon": "user" },
+        { "text": "Added a mug, then left", "icon": "user", "hit": true },
+        { "text": "Asked if the board is oak", "icon": "chat", "hit": true },
+        { "text": "Came back for the apron", "icon": "user", "hit": true }
+      ],
+      "then": { "caption": "Answer them.", "item": "Is the board solid oak?", "icon": "chat", "label": "Your reply, drafted", "text": "It is, and it ships tomorrow.", "button": "Send", "done": "Sent" }
+    },
+    {
+      "kind": "ask",
+      "name": "Search",
+      "icon": "search",
+      "caption": "Get found.",
+      "question": "Best handmade mugs?",
+      "answer": { "title": "yourstore.example", "text": "Thrown by hand, ships tomorrow." },
+      "chips": [
+        { "name": "Search", "icon": "search" },
+        { "name": "Maps", "icon": "map" },
+        { "name": "Email", "icon": "mail" },
+        { "name": "Social", "icon": "heart" }
+      ]
+    },
+    {
+      "kind": "cards",
+      "name": "Ads",
+      "icon": "bolt",
+      "caption": "Start ads.",
+      "cards": ["Mugs made by hand.", "Oak that lasts.", "Ships tomorrow.", "Linen, not plastic."],
+      "foot": "yourstore",
+      "button": "Launch",
+      "done": "Launched",
+      "chips": ["Feed", "Stories", "Search", "Video"]
+    }
+  ],
+  "run": [
+    { "name": "Product pages", "icon": "page" },
+    { "name": "Reviews", "icon": "star" },
+    { "name": "Emails", "icon": "mail" },
+    { "name": "Checkout", "icon": "card" },
+    { "name": "Reports", "icon": "chart" },
+    { "name": "Social posts", "icon": "send" }
+  ],
+  "all": "Acme does the work.",
+  "end": { "line": "Now sell it.", "button": "Start free", "small": "No card. acme.com" }
+}

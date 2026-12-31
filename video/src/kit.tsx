@@ -22,6 +22,13 @@ interface Brand {
   colors: Record<string, string>;
   fonts: Partial<Record<"heading" | "body", { family: string; weight: string; files: { file: string; weight: string }[] }>>;
   logo: { file: string; width: number; height: number } | null;
+  /** The square mark: the app's icon, or the site's touch icon. */
+  mark?: string | null;
+  /** The other strong colors its pages or its icon use, most used first. */
+  palette?: string[];
+  /** Its buttons' corners, 0 (square) to 1 (round), and its headings' letter spacing in em. */
+  round?: number;
+  track?: number;
 }
 export const B = brand as Brand;
 const interFont = loadInter("normal", { weights: ["400", "500", "700", "800"], subsets: ["latin"] });

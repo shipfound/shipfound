@@ -6,6 +6,7 @@ import { Static } from "./Static";
 import { PREVIEW_SIZES, Preview, previewFrames, type PreviewSpec } from "./Preview";
 import { SCREEN, SCREEN_SIZES, Screen, defaultSeconds, screenFrames, type Device } from "./Screen";
 import { End, HOOK, Hook, type EndProps } from "./Ugc";
+import { LIBRARY, LIBRARY_SIZES, LibrarySheet } from "./library";
 import { EMPTY_POST, H as POST_H, Post, W as POST_W, postFrames, type PostSpec } from "./Posts";
 
 // Square (1:1, ad 1, for the X post), Wide (16:9), and per ad cut n:
@@ -172,6 +173,24 @@ export const Root: React.FC = () => (
       defaultProps={{ w: 1080, h: 1920, seconds: 2.5 } as EndProps}
       calculateMetadata={({ props }) => ({ width: props.w, height: props.h, durationInFrames: Math.max(1, sec(props.seconds)) })}
     />
+    {/* The ad library (library.mjs, src/library/): one ad per entry, filled from --props={"spec":{...}}. */}
+    {LIBRARY.flatMap((ad) => [
+      ...LIBRARY_SIZES.map(([name, w, h]) => (
+        <Composition key={`${ad.id}-${name}`} id={`${ad.id}-${name}`} component={ad.film} fps={FPS} width={w} height={h} durationInFrames={FPS * 26} defaultProps={{ w, h, spec: ad.example }} calculateMetadata={({ props }) => ({ durationInFrames: ad.frames(props.spec) })} />
+      )),
+      ...LIBRARY_SIZES.filter(([name]) => name !== "vertical").map(([name, w, h]) => <Composition key={`${ad.id}-image-${name}`} id={`${ad.id}-image-${name}`} component={ad.image} fps={FPS} width={w} height={h} durationInFrames={1} defaultProps={{ w, h, spec: ad.example }} />),
+      <Composition
+        key={`${ad.id}-sheet`}
+        id={`${ad.id}-sheet`}
+        component={LibrarySheet}
+        fps={FPS}
+        width={2160}
+        height={2160}
+        durationInFrames={FPS * 30}
+        defaultProps={{ id: ad.id, spec: ad.example }}
+        calculateMetadata={({ props }) => ({ height: Math.ceil(ad.frames(props.spec) / 15 / 10) * 384 })}
+      />,
+    ])}
     <Composition id="Thumbs" component={Thumbs} durationInFrames={1} fps={FPS} width={16 + FORMATS.length * (THUMB_W + 16)} height={Math.round(THUMBS_H)} />
     <Composition
       id="Frames"
