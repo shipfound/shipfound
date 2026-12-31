@@ -24,8 +24,11 @@ const arg = (name) => {
 const FPS = 30;
 const BEAT = 2.5;
 // The same seconds as src/Posts.tsx.
-const SECONDS = { notes: 4, chat: 4, versus: 4, tier: 5, beforeafter: 4, lockscreen: 3.5, calendar: 4, guess: 3.5, xpost: 3.5, answer: 5, sheet: 4, walloftext: 7, impossible: 3, game: 8, countdown: 10 };
+const SECONDS = { list: 5, swipe: 7, tip: 3, shot: 3, search: 3, notes: 4, chat: 4, versus: 4, tier: 5, beforeafter: 4, lockscreen: 3.5, calendar: 4, guess: 3.5, xpost: 3.5, answer: 5, sheet: 4, walloftext: 7, impossible: 3, game: 8, countdown: 10 };
 const KINDS = ["title", "screen", "inbox", ...Object.keys(SECONDS)];
+// The ad library's pictures, by the names src/library/parts.tsx gives them.
+const ICONS = new Set([...readFileSync("src/library/parts.tsx", "utf8").matchAll(/^  (\w+): \[(?:line|solid), "/gm)].map((m) => m[1]));
+const USEFUL = ["title", "tip", "tip", "shot", "tip", "tip", "search"];
 const secondsOf = (f) => f.seconds ?? SECONDS[f.kind] ?? BEAT;
 const frames = (f) => Math.round(secondsOf(f) * FPS);
 
@@ -42,6 +45,18 @@ for (const p of picked) {
     if (!KINDS.includes(f.kind)) problems.push(`post ${p.n} frame ${i + 1}: no frame kind "${f.kind}" (${KINDS.join(", ")})`);
   }
   if (!p.caption) problems.push(`post ${p.n}: no caption`);
+  // An app's seven slides: the same checks as src/Posts.tsx, said before anything renders.
+  const count = (s) => String(s ?? "").split(/\s+/).filter(Boolean).length;
+  if (p.format === "useful" && (p.frames ?? []).map((f) => f.kind).join() !== USEFUL.join()) problems.push(`post ${p.n}: seven slides are ${USEFUL.join(", ")}, in that order`);
+  for (const [i, f] of (p.frames ?? []).entries()) {
+    if (f.kind === "tip" && (count(f.text) > 12 || count(f.line) > 12)) problems.push(`post ${p.n} frame ${i + 1}: a tip and its line have 12 words each at most`);
+    // What a slide shows: a picture under the hook and an icon on each tip, so it is not seven slides of words.
+    if (p.format === "useful" && f.kind === "title" && !f.picture) problems.push(`post ${p.n} frame ${i + 1}: the hook needs a picture under it, the reader's own moment`);
+    if (p.format === "useful" && f.kind === "tip" && !f.icon) problems.push(`post ${p.n} frame ${i + 1}: a tip needs an icon (${[...ICONS].join(", ")}, or a file in public/)`);
+    for (const [name, what] of [[f.icon, "icon"], [f.picture?.image, "picture"]]) if (name && !ICONS.has(name) && !existsSync(join("public", name))) problems.push(`post ${p.n} frame ${i + 1}: no ${what} called "${name}" (${[...ICONS].join(", ")}, or a file in public/)`);
+    if (f.kind === "shot" && count(f.text) > 8) problems.push(`post ${p.n} frame ${i + 1}: the line over the screen has 8 words at most`);
+    if (f.kind === "shot" && !existsSync(join("public", String(f.image)))) problems.push(`post ${p.n} frame ${i + 1}: public/${f.image} is not there`);
+  }
 }
 if (problems.length) {
   console.error(problems.join("\n"));

@@ -142,7 +142,7 @@ const Videos: React.FC<{ labels?: string[]; still?: boolean }> = ({ labels = [],
   );
 };
 
-const PictureOf: React.FC<{ p: Picture; still?: boolean }> = ({ p, still }) => {
+export const PictureOf: React.FC<{ p: Picture; still?: boolean }> = ({ p, still }) => {
   if (p.kind === "page") return <PageRows p={p} still={still} />;
   if (p.kind === "videos") return <div style={{ marginLeft: 228 }}><Videos labels={p.labels} still={still} /></div>;
   if (p.frame === "phone") return <div style={{ marginLeft: 220 }}><Phone w={520}><Img src={staticFile(p.image)} style={{ width: "100%", display: "block" }} /></Phone></div>;

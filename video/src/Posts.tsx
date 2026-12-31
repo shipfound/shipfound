@@ -1,6 +1,10 @@
 import React from "react";
-import { AbsoluteFill, Freeze, Sequence, interpolate, useCurrentFrame } from "remotion";
+import { AbsoluteFill, Freeze, Img, Sequence, interpolate, staticFile, useCurrentFrame } from "remotion";
 import { SpecProvider } from "./Clip";
+import { PictureOf } from "./library/ThenWhat";
+import { Heading, Icon, ThemeProvider } from "./library/parts";
+import type { Picture } from "./library/plan";
+import { theme } from "./library/theme";
 import { Static } from "./Static";
 import { B, C, FPS, FontsReady, Logo, STAGE, fonts, headingWeight, sec } from "./kit";
 import { scenes } from "./scenes";
@@ -33,6 +37,9 @@ import { scenes } from "./scenes";
 // - countdown:   a big timer running out over the product's screen, pt. 1, pt. 2
 // - list:        a numbered carousel page, series and page n of total on top
 // - swipe:       a one-page swipe file, groups of short numbered lines
+// - tip:         one useful thing, big, on its own slide
+// - shot:        the app being used, one of its own screenshots in a phone
+// - search:      the app's icon and its name typed into the App Store's search
 //
 // Each post is set in one look (LOOKS below): dark, paper, brand or swiss.
 
@@ -114,7 +121,8 @@ export type Tier = "S" | "A" | "B" | "C" | "D";
 export type Item = string | { text: string; us?: boolean };
 
 export type Frame =
-  | { kind: "title"; text: string; sub?: string; theme?: "dark" | "light"; seconds?: number }
+  /** `picture`: the reader's moment drawn under the hook, the ad library's own pictures. */
+  | { kind: "title"; text: string; sub?: string; theme?: "dark" | "light"; picture?: Picture; seconds?: number }
   | { kind: "screen"; scene: string; at: number; text: string; line: string; seconds?: number }
   | { kind: "notes"; title: string; date?: string; items: { text: string; done?: boolean }[]; seconds?: number }
   | { kind: "inbox"; from: string; subject: string; preview: string; time?: string; text?: string; seconds?: number }
@@ -138,7 +146,16 @@ export type Frame =
   /** A numbered carousel page: a small series label, page n of total, a two-line title, a line under it, then numbered rows (each up to 2 lines); *word* marks the accent. */
   | { kind: "list"; series: string; page?: number; pages?: number; title: string; sub?: string; rows: string[]; seconds?: number }
   /** A one-page swipe file: a title, a line under it, then groups of short numbered lines; [slot] is set lighter. */
-  | { kind: "swipe"; label?: string; title: string; sub?: string; groups: { name: string; note?: string; lines: string[] }[]; seconds?: number };
+  | { kind: "swipe"; label?: string; title: string; sub?: string; groups: { name: string; note?: string; lines: string[] }[]; seconds?: number }
+  /** One useful thing; `icon` a picture of the ad library by name, or public/<file>; `n` counts them through the post, `best` marks the one kept for last. */
+  | { kind: "tip"; n?: number; text: string; line?: string; icon?: string; best?: boolean; seconds?: number }
+  /** public/<image>: the app's own screenshot. */
+  | { kind: "shot"; image: string; text: string; seconds?: number }
+  /** The last slide of an app's post: people type the name, so it is what they see. */
+  | { kind: "search"; app: string; line?: string; seconds?: number };
+
+/** An app's seven slides, in order (routines/posts.md). posts.mjs checks the same. */
+export const USEFUL: Frame["kind"][] = ["title", "tip", "tip", "shot", "tip", "tip", "search"];
 
 export interface PostSpec {
   n: number;
@@ -149,7 +166,7 @@ export interface PostSpec {
   frames: Frame[];
 }
 
-const SECONDS: Partial<Record<Frame["kind"], number>> = { list: 5, swipe: 7, notes: 4, chat: 4, versus: 4, tier: 5, beforeafter: 4, lockscreen: 3.5, calendar: 4, guess: 3.5, xpost: 3.5, answer: 5, sheet: 4, walloftext: 7, impossible: 3, game: 8, countdown: 10 };
+const SECONDS: Partial<Record<Frame["kind"], number>> = { list: 5, swipe: 7, tip: 3, shot: 3, search: 3, notes: 4, chat: 4, versus: 4, tier: 5, beforeafter: 4, lockscreen: 3.5, calendar: 4, guess: 3.5, xpost: 3.5, answer: 5, sheet: 4, walloftext: 7, impossible: 3, game: 8, countdown: 10 };
 export const secondsOf = (f: Frame) => f.seconds ?? SECONDS[f.kind] ?? BEAT;
 export const postFrames = (p: PostSpec) => p.frames.reduce((n, f) => n + sec(secondsOf(f)), 0);
 /** The frame a still of frame i is taken at: its middle, once its text has landed. */
@@ -164,7 +181,10 @@ export function checkPost(p: PostSpec): string[] {
   const first = p.frames[0];
   const hook = first ? ("text" in first && first.text) || ("title" in first && first.title) || ("headline" in first && first.headline) || ("question" in first && first.question) || ("claim" in first && `🤷: ${first.claim} is impossible`) || ("stakes" in first && first.stakes) || "" : "";
   if (words(String(hook)) > 12) out.push(`post ${p.n}: the hook "${hook}" is over 12 words`);
+  if (p.format === "useful" && p.frames.map((f) => f.kind).join() !== USEFUL.join()) out.push(`post ${p.n}: seven slides are ${USEFUL.join(", ")}, in that order`);
   for (const [i, f] of p.frames.entries()) {
+    if (f.kind === "tip" && (words(f.text) > 12 || words(f.line ?? "") > 12)) out.push(`post ${p.n} frame ${i + 1}: a tip and its line have 12 words each at most`);
+    if (f.kind === "shot" && words(f.text) > 8) out.push(`post ${p.n} frame ${i + 1}: the line over the screen has 8 words at most`);
     if ("scene" in f && f.scene && !scenes[f.scene]) out.push(`post ${p.n} frame ${i + 1}: scene "${f.scene}" is not registered in src/scenes/index.ts`);
     if (f.kind === "list" && (f.rows.length < 3 || f.rows.length > 8)) out.push(`post ${p.n} frame ${i + 1}: a list page has 3 to 8 rows`);
     if (f.kind === "swipe" && f.groups.reduce((n, g) => n + g.lines.length, 0) > 16) out.push(`post ${p.n} frame ${i + 1}: a swipe page has 16 lines at most, to stay readable on a phone`);
@@ -353,6 +373,13 @@ const Title: React.FC<{ f: Extract<Frame, { kind: "title" }> }> = ({ f }) => {
   // An explicit theme on the frame still wins: light is the paper, dark the dark look.
   const l = f.theme === "light" ? LOOK.paper : f.theme === "dark" ? LOOK.dark : look;
   const [first, ...rest] = f.text.split("\n");
+  if (f.picture)
+    return (
+      <AbsoluteFill style={{ backgroundColor: l.bg, overflow: "hidden" }}>
+        <div style={{ position: "absolute", left: 80, top: SAFE + 10 }}><Heading text={f.text} w={W - 160} h={390} max={120} color={l.ink} line={1.04} /></div>
+        <div style={{ position: "absolute", left: 60, width: 960, top: SAFE + 470, transform: f.picture.kind === "page" ? undefined : "rotate(-2.5deg)", transformOrigin: "50% 0" }}><PictureOf p={f.picture} /></div>
+      </AbsoluteFill>
+    );
   return (
     <AbsoluteFill style={{ backgroundColor: l.bg, color: l.ink, alignItems: "center", justifyContent: "center", padding: `${SAFE}px 80px` }}>
       <div style={{ ...head(l, 96), textAlign: "center" }}>
@@ -815,8 +842,70 @@ const Swipe: React.FC<{ f: Extract<Frame, { kind: "swipe" }> }> = ({ f }) => {
   );
 };
 
+// ─── An app's seven slides ─────────────────────────────
+// TikTok draws its buttons down the right side and the caption over the
+// bottom, so the words sit left of RIGHT and above the safe zone.
+const RIGHT = 150;
+
+/** One useful thing: its number, the line, how. Nothing on it is about the app. */
+const Tip: React.FC<{ f: Extract<Frame, { kind: "tip" }> }> = ({ f }) => {
+  const l = useLook();
+  const long = f.text.length > 52;
+  return (
+    <AbsoluteFill style={{ backgroundColor: l.bg, color: l.ink, justifyContent: "center", padding: `${SAFE}px ${RIGHT}px ${SAFE * 1.4}px 80px` }}>
+      {f.icon ? (
+        <div style={{ width: 300, height: 300, borderRadius: 76, background: l.card, color: l.cardInk, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 64, transform: "rotate(-4deg)", boxShadow: "0 24px 60px rgba(0,0,0,0.18)" }}><Icon name={f.icon} size={176} /></div>
+      ) : null}
+      <div style={{ display: "flex", alignItems: "center", gap: 24, marginBottom: 40 }}>
+        {f.n ? <div style={{ width: 118, height: 118, borderRadius: 59, background: l.accent, color: l.accentInk, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: l.heading, fontWeight: l.weight, fontSize: 64, lineHeight: 1 }}>{f.n}</div> : null}
+        {f.best ? <div style={{ fontFamily: SYS, fontWeight: 700, fontSize: 40, color: l.sub }}>the best one</div> : null}
+      </div>
+      <div style={{ ...head(l, long ? 92 : 112), textWrap: "balance" } as React.CSSProperties}>{f.text}</div>
+      {f.line ? <div style={{ marginTop: 44, fontFamily: SYS, fontSize: 48, lineHeight: 1.35, color: l.sub }}>{f.line}</div> : null}
+    </AbsoluteFill>
+  );
+};
+
+/** The app being used: one of its own screens, large, with a line on what is happening. */
+const Shot: React.FC<{ f: Extract<Frame, { kind: "shot" }> }> = ({ f }) => {
+  const l = useLook();
+  return (
+    <AbsoluteFill style={{ backgroundColor: l.bg, alignItems: "center", paddingTop: SAFE + 10, overflow: "hidden" }}>
+      <div style={{ ...head(l, 74), color: l.ink, textAlign: "center", height: 190, width: W * 0.8, display: "flex", alignItems: "center", justifyContent: "center", textWrap: "balance" } as React.CSSProperties}>{f.text}</div>
+      <div style={{ marginTop: 40, width: 620, borderRadius: 84, padding: 16, background: "#0b0b0c", boxShadow: "0 30px 80px rgba(0,0,0,0.35)", outline: "2px solid rgba(255,255,255,0.18)" }}>
+        <Img src={staticFile(f.image)} style={{ display: "block", width: "100%", borderRadius: 68 }} />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** The last slide: the icon, the name typed into the App Store's search, and where to do it. */
+const Search: React.FC<{ f: Extract<Frame, { kind: "search" }> }> = ({ f }) => {
+  const l = useLook();
+  const frame = useCurrentFrame();
+  const typed = f.app.slice(0, Math.max(1, Math.ceil(interpolate(frame, [sec(0.3), sec(1.3)], [0, f.app.length], { extrapolateLeft: "clamp", extrapolateRight: "clamp" }))));
+  return (
+    <AbsoluteFill style={{ backgroundColor: l.bg, color: l.ink, alignItems: "center", justifyContent: "center", padding: `${SAFE}px 80px ${SAFE * 1.4}px` }}>
+      {B.mark ? <Img src={staticFile(B.mark)} style={{ width: 300, height: 300, borderRadius: 68, objectFit: "cover", boxShadow: "0 24px 60px rgba(0,0,0,0.25)" }} /> : <LogoFit w={560} h={200} />}
+      <div style={{ ...head(l, f.app.length > 14 ? 88 : 112), textAlign: "center", marginTop: 56 }}>{f.app}</div>
+      {f.line ? <div style={{ marginTop: 20, fontFamily: SYS, fontSize: 46, color: l.sub, textAlign: "center" }}>{f.line}</div> : null}
+      <div style={{ marginTop: 76, width: W - 240, height: 132, borderRadius: 40, background: "#ffffff", color: "#111", border: `2px solid ${l.line}`, display: "flex", alignItems: "center", gap: 26, padding: "0 40px", boxSizing: "border-box", fontFamily: SYS, fontSize: 54, fontWeight: 600 }}>
+        <svg width={52} height={52} viewBox="0 0 24 24" fill="none" stroke="#8e8e93" strokeWidth={2.4} strokeLinecap="round"><circle cx={10.5} cy={10.5} r={6.5} /><path d="M15.5 15.5 21 21" /></svg>
+        <span style={{ whiteSpace: "nowrap" }}>{typed}</span>
+      </div>
+      <div style={{ marginTop: 34, fontFamily: SYS, fontSize: 50, fontWeight: 700, textAlign: "center" }}>{`Search ${f.app} on the App Store`}</div>
+    </AbsoluteFill>
+  );
+};
+
 const FrameView: React.FC<{ f: Frame }> = ({ f }) => {
   switch (f.kind) {
+    case "tip":
+      return <Tip f={f} />;
+    case "shot":
+      return <Shot f={f} />;
+    case "search":
+      return <Search f={f} />;
     case "title":
       return <Title f={f} />;
     case "screen":
@@ -860,11 +949,22 @@ const FrameView: React.FC<{ f: Frame }> = ({ f }) => {
   }
 };
 
+/** An app's seven slides in the brand look change ground as they go, through the brand's own colors, the way its ads do. */
+const grounded = (l: Look, i: number): Look => {
+  const t = theme();
+  const all = [t.accent, ...t.grounds.slice(0, 3)];
+  const bg = all[i % all.length]!;
+  const ink = t.on(bg);
+  const light = ink === "#ffffff";
+  return { ...l, bg, ink, sub: light ? "rgba(255,255,255,0.82)" : "rgba(0,0,0,0.68)", accent: light ? "#ffffff" : ink, accentInk: light ? t.ink : "#ffffff" };
+};
+
 export const Post: React.FC<{ post: PostSpec }> = ({ post }) => {
   let from = 0;
+  const look = LOOK[post.look ?? "dark"] ?? LOOK.dark;
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
-      <LookContext.Provider value={LOOK[post.look ?? "dark"] ?? LOOK.dark}>
+      <ThemeProvider value={theme()}>
       <FontsReady>
         {post.frames.map((f, i) => {
           const frames = sec(secondsOf(f));
@@ -872,12 +972,14 @@ export const Post: React.FC<{ post: PostSpec }> = ({ post }) => {
           from += frames;
           return (
             <Sequence key={i} from={at} durationInFrames={frames}>
-              <FrameView f={f} />
+              <LookContext.Provider value={post.format === "useful" && post.look === "brand" ? grounded(look, i) : look}>
+                <FrameView f={f} />
+              </LookContext.Provider>
             </Sequence>
           );
         })}
       </FontsReady>
-      </LookContext.Provider>
+      </ThemeProvider>
     </AbsoluteFill>
   );
 };

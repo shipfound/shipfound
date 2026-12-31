@@ -18,7 +18,7 @@ Follow [../references/aso.md](../references/aso.md) and [../references/pr-conven
 Input, optional:
 - An App Store link adds that app.
 - A two-letter country code (`de`, `gb`) checks that storefront.
-- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads`, `trial` or `tags`., `ads` (`ads connect` connects Apple Ads) or `trial`., `trial` or `accessibility`., `trial` or `creative`., `trial` or `promote`., `trial` or `bundle`.
+- One word picks the part: `set` (the week's set, from grow), `rating`, `purchases`, `featuring`, `prices`, `preview`, `strings` (optionally with a locale: `strings pt-BR`), `keywords`, `ranks`, `countries` (optionally with a country code: `countries br`), `screenshots` (optionally with a locale: `screenshots pt-BR`), `reviews`, `site`, `connect`, `test`, `cpp`, `ads` (`ads connect` connects Apple Ads), `trial`, `need`, `page`, `tags`, `update`, `accessibility`, `creative`, `promote`, `bundle`, `heard` or `first-country`.
 - Without a word, run the listing (steps 4 to 9).
 
 ## Procedure
@@ -27,7 +27,7 @@ Input, optional:
 2. The app. If `workspace` says `product.kind` "app", this product is the app: go on. Otherwise this product is a website, and an app is either part of it or its own product (SKILL.md, "Sites and apps"):
    - Find its App Store link: the founder gave it, or look in the repo (README, the site's footer, `fastlane/metadata`); if there is none, ask the founder for it.
    - The first time, ask once, with choices: "Is <app> the same product as <site>, or its own product?" Same product (the site is the app's home page): call `app_add` with the link. Its own product: the founder adds it in the results app (Add a product, with the App Store link), and the work happens from that product: in the app's repo, `workspace` moves the session to the app once that repo is confirmed for it (SKILL.md, "The repo"); no second sign-in. If this repo is the app's, `repo_confirm` it for the app now (`product`) and carry on there. Otherwise stop here and say so in one line.
-3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `ads` step 15 (`ads connect`: step 15, "Connecting"), `trial` step 16, `need` step 28, `page` step 29, `tags` step 30, `update` step 31, `accessibility` step 32, `creative` step 33, `promote` step 34, `bundle` step 35.
+3. Go to the part the input names: `set` step 27, `rating` step 21, `purchases` step 22, `featuring` step 23, `prices` step 25, `preview` step 26, `strings` step 24, `keywords` step 17, `ranks` step 18, `countries` step 19, `screenshots` step 20, `reviews` step 10, `site` step 11, `connect` step 12, `test` step 13, `cpp` step 14, `ads` step 15, `ads` step 15 (`ads connect`: step 15, "Connecting"), `trial` step 16, `need` step 28, `page` step 29, `tags` step 30, `update` step 31, `accessibility` step 32, `creative` step 33, `promote` step 34, `bundle` step 35, `heard` step 36, `first-country` step 37.
 
 ### The listing
 
@@ -434,9 +434,31 @@ Input, optional:
     6. Make each a draft in the sending address's mailbox, exactly as outbound's "Drafting" says, after `mail_setup` says ready; no more than `draftsLeftToday` (20 inbox drafts a day in all). The founder reads and sends; never you.
     7. `record_action` with `module` INBOX, kind DRAFT, `title` "Wrote to <app> about a Bundle", `url` its App Store page, `meta` `{ type: "bundle", appStoreId, partner: "<their App Store id>", email: "<address>" }`, one per draft. Grow stops offering the move then.
 
+### Where people heard about the app
+
+36. Most people a post or a friend sends type the app's name into the App Store, so Apple counts them as a search and the post gets no credit. One question in the app says what sent them. It ships as a PR to the app and needs the app's repo (SKILL.md, "The repo"); without it, say so and stop.
+    1. Search the code for a question like it (`hear about`, `heard`, `how did you find`, `attribution`). If the app asks already, read the answers with the founder and stop.
+    2. Find the moment: the first time the app has done its job for the person, after they saw the result. Never on first launch, during onboarding, before the paywall, or beside Apple's rating prompt (step 21).
+    3. Find where the answer is counted, with what the app already has: its own server, its analytics, or a subscriber attribute in its subscription service (RevenueCat, Superwall, Adapty). Never add an SDK for this. With none of them, say so in one line and stop: answers nobody can read are not worth asking for.
+    4. Write it: "Where did you first hear about us?", then five or six answers in a shuffled order (the places the founder really posts or advertises, "A friend or family", "App Store search"), then "Somewhere else" and "Skip", always last. One tap, no typing, asked once per person whatever they answer. The answer is stored on its own: no name, email or device id beside it, and nothing about other apps. If it is kept next to a user's record, say so to the founder: App Store Connect's privacy answers may need it.
+    5. A Kids category app, or one made for children, asks the parent only, in the parent area behind the parental gate, and never the child. No third-party analytics there (Apple's Kids rules): the app's own server, as a count, or not at all.
+    6. Show the founder the moment, the words and the answers; change what they say. Branch `shipfound/aso-heard-from`, open the PR with the moment (file and line) and where the answers are counted.
+    7. `record_action` with `module` ASO, kind PR, `url` the PR, and `meta` `{ appStoreId, step: "heard_from", where: <where the answers are counted>, plays: ["app-heard-from"] }`. The founder merges, builds and submits the release.
+    8. Four weeks after the release, read the answers there. Say them as counts, largest first, with how many answered. Under 30 answers, say it is too early. Then name the largest one the founder controls, and do more of that next week. It is what people remember, not a measurement: never add it up with Apple's numbers.
+
+### One country first
+
+37. A few hundred downloads a day move an app in a small App Store's charts, and more people see it there; in the US the same number changes nothing. For four weeks, the listing, the posts and any Apple Ads speak to one country.
+    1. Call `app_countries` and `app_downloads`. Pick one country: a small store, a language the app is in and the founder can write in, and some downloads already if there are any. The founder's own country is often the one: short video apps tend to show a new account's posts to people near it first. Say the pick with its reason and one other choice, and wait for the founder's yes.
+    2. The listing there comes first: search the app's name in that store. If the app is not first for its own name, or its name, subtitle or first screenshots are not in that country's language, that is this week's work (step 19, then step 20).
+    3. The posts: call `social_set` with `country` and that country's time zone as `tz`. Each app post is then written for people there: their language, their examples, their prices. One account per platform, the founder's own.
+    4. Apple Ads, only when they already run: propose the budget's move to that country with `ads_propose`; never a higher budget.
+    5. `record_action` with `module` ASO, kind OTHER, `title` "One country first: <country>", and `meta` `{ appStoreId, step: "first_country", country, downloadsAt: <its first-time downloads in the last 28 days>, plays: ["app-one-country-first"] }`.
+    6. After four weeks, read `app_downloads` for that country against `downloadsAt`, and its category chart in the App Store. More downloads there: stay, or add the next country. No change: say so, and go back to every country (`social_set` with the founder's own `tz`). Never promise a chart position: how many downloads it takes changes by day and category.
+
 ### Close
 
-36. Summarise:
+38. Summarise:
     - findings fixed and left;
     - the searches aimed at, with their verdicts, and any country opened;
     - what was staged or opened as a PR (claimed);
