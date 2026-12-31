@@ -29,7 +29,10 @@ const KINDS = ["title", "screen", "inbox", ...Object.keys(SECONDS)];
 // The ad library's pictures, by the names src/library/parts.tsx gives them.
 const ICONS = new Set([...readFileSync("src/library/parts.tsx", "utf8").matchAll(/^  (\w+): \[(?:line|solid), "/gm)].map((m) => m[1]));
 const USEFUL = ["title", "tip", "tip", "shot", "tip", "tip", "search"];
-const secondsOf = (f) => f.seconds ?? SECONDS[f.kind] ?? BEAT;
+const count = (s) => String(s ?? "").split(/\s+/).filter(Boolean).length;
+// Slides of words stay as long as they take to read, as in src/Posts.tsx.
+const readFor = (f) => (f.kind === "tip" ? Math.max(3, 1 + count(`${f.text} ${f.line ?? ""}`) / 3.5) : f.kind === "title" && f.picture ? Math.max(3, 1 + count(`${f.text} ${f.sub ?? ""}`) / 3.5) : null);
+const secondsOf = (f) => f.seconds ?? readFor(f) ?? SECONDS[f.kind] ?? BEAT;
 const frames = (f) => Math.round(secondsOf(f) * FPS);
 
 const spec = JSON.parse(readFileSync("public/posts.json", "utf8"));
@@ -46,10 +49,10 @@ for (const p of picked) {
   }
   if (!p.caption) problems.push(`post ${p.n}: no caption`);
   // An app's seven slides: the same checks as src/Posts.tsx, said before anything renders.
-  const count = (s) => String(s ?? "").split(/\s+/).filter(Boolean).length;
+  if (p.format === "useful" && !p.topic) problems.push(`post ${p.n}: no topic, the situation in a few words for the top of every tip`);
   if (p.format === "useful" && (p.frames ?? []).map((f) => f.kind).join() !== USEFUL.join()) problems.push(`post ${p.n}: seven slides are ${USEFUL.join(", ")}, in that order`);
   for (const [i, f] of (p.frames ?? []).entries()) {
-    if (f.kind === "tip" && (count(f.text) > 12 || count(f.line) > 12)) problems.push(`post ${p.n} frame ${i + 1}: a tip and its line have 12 words each at most`);
+    if (f.kind === "tip" && (count(f.text) > 8 || count(f.line) > 8)) problems.push(`post ${p.n} frame ${i + 1}: a tip and its line have 8 words each at most`);
     // What a slide shows: a picture under the hook and an icon on each tip, so it is not seven slides of words.
     if (p.format === "useful" && f.kind === "title" && !f.picture) problems.push(`post ${p.n} frame ${i + 1}: the hook needs a picture under it, the reader's own moment`);
     if (p.format === "useful" && f.kind === "tip" && !f.icon) problems.push(`post ${p.n} frame ${i + 1}: a tip needs an icon (${[...ICONS].join(", ")}, or a file in public/)`);

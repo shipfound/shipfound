@@ -113,6 +113,7 @@ export const LOOK: Record<LookId, Look> = {
 };
 
 const LookContext = React.createContext<Look>(LOOK.dark);
+const TopicContext = React.createContext<string | undefined>(undefined);
 const useLook = () => React.useContext(LookContext);
 const head = (l: Look, size: number): React.CSSProperties => ({ fontFamily: l.heading, fontWeight: l.weight, fontSize: size, letterSpacing: `${l.tracking}em`, lineHeight: 1.08 });
 
@@ -162,17 +163,21 @@ export interface PostSpec {
   format: string;
   /** The look the whole post is set in; social_set gives each slot one. Left out: dark. */
   look?: LookId;
+  /** The situation in a few words, kept on top of every tip: someone who lands on slide 3 still knows what it is about. */
+  topic?: string;
   caption: string;
   frames: Frame[];
 }
 
 const SECONDS: Partial<Record<Frame["kind"], number>> = { list: 5, swipe: 7, tip: 3, shot: 3, search: 3, notes: 4, chat: 4, versus: 4, tier: 5, beforeafter: 4, lockscreen: 3.5, calendar: 4, guess: 3.5, xpost: 3.5, answer: 5, sheet: 4, walloftext: 7, impossible: 3, game: 8, countdown: 10 };
-export const secondsOf = (f: Frame) => f.seconds ?? SECONDS[f.kind] ?? BEAT;
+const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
+/** Slides of words stay as long as they take to read. posts.mjs counts the same. */
+const readFor = (f: Frame) => (f.kind === "tip" ? Math.max(3, 1 + words(`${f.text} ${f.line ?? ""}`) / 3.5) : f.kind === "title" && f.picture ? Math.max(3, 1 + words(`${f.text} ${f.sub ?? ""}`) / 3.5) : null);
+export const secondsOf = (f: Frame) => f.seconds ?? readFor(f) ?? SECONDS[f.kind] ?? BEAT;
 export const postFrames = (p: PostSpec) => p.frames.reduce((n, f) => n + sec(secondsOf(f)), 0);
 /** The frame a still of frame i is taken at: its middle, once its text has landed. */
 export const stillAt = (p: PostSpec, i: number) => p.frames.slice(0, i).reduce((n, f) => n + sec(secondsOf(f)), 0) + Math.floor(sec(secondsOf(p.frames[i]!)) * 0.75);
 
-const words = (s: string) => s.split(/\s+/).filter(Boolean).length;
 /** The checks a post must pass before it renders: a hook is short enough to read before the swipe. */
 export function checkPost(p: PostSpec): string[] {
   const out: string[] = [];
@@ -183,7 +188,7 @@ export function checkPost(p: PostSpec): string[] {
   if (words(String(hook)) > 12) out.push(`post ${p.n}: the hook "${hook}" is over 12 words`);
   if (p.format === "useful" && p.frames.map((f) => f.kind).join() !== USEFUL.join()) out.push(`post ${p.n}: seven slides are ${USEFUL.join(", ")}, in that order`);
   for (const [i, f] of p.frames.entries()) {
-    if (f.kind === "tip" && (words(f.text) > 12 || words(f.line ?? "") > 12)) out.push(`post ${p.n} frame ${i + 1}: a tip and its line have 12 words each at most`);
+    if (f.kind === "tip" && (words(f.text) > 8 || words(f.line ?? "") > 8)) out.push(`post ${p.n} frame ${i + 1}: a tip and its line have 8 words each at most`);
     if (f.kind === "shot" && words(f.text) > 8) out.push(`post ${p.n} frame ${i + 1}: the line over the screen has 8 words at most`);
     if ("scene" in f && f.scene && !scenes[f.scene]) out.push(`post ${p.n} frame ${i + 1}: scene "${f.scene}" is not registered in src/scenes/index.ts`);
     if (f.kind === "list" && (f.rows.length < 3 || f.rows.length > 8)) out.push(`post ${p.n} frame ${i + 1}: a list page has 3 to 8 rows`);
@@ -376,7 +381,8 @@ const Title: React.FC<{ f: Extract<Frame, { kind: "title" }> }> = ({ f }) => {
   if (f.picture)
     return (
       <AbsoluteFill style={{ backgroundColor: l.bg, overflow: "hidden" }}>
-        <div style={{ position: "absolute", left: 80, top: SAFE + 10 }}><Heading text={f.text} w={W - 160} h={390} max={120} color={l.ink} line={1.04} /></div>
+        <div style={{ position: "absolute", left: 80, top: SAFE + 10 }}><Heading text={f.text} w={W - 160} h={f.sub ? 290 : 390} max={120} color={l.ink} line={1.04} /></div>
+        {f.sub ? <div style={{ position: "absolute", left: 80, width: W - 160, top: SAFE + 330, textAlign: "center", fontFamily: SYS, fontWeight: 600, fontSize: 52, lineHeight: 1.2, color: l.ink }}>{f.sub}</div> : null}
         <div style={{ position: "absolute", left: 60, width: 960, top: SAFE + 470, transform: f.picture.kind === "page" ? undefined : "rotate(-2.5deg)", transformOrigin: "50% 0" }}><PictureOf p={f.picture} /></div>
       </AbsoluteFill>
     );
@@ -850,15 +856,17 @@ const RIGHT = 150;
 /** One useful thing: its number, the line, how. Nothing on it is about the app. */
 const Tip: React.FC<{ f: Extract<Frame, { kind: "tip" }> }> = ({ f }) => {
   const l = useLook();
+  const topic = React.useContext(TopicContext);
   const long = f.text.length > 52;
   return (
     <AbsoluteFill style={{ backgroundColor: l.bg, color: l.ink, justifyContent: "center", padding: `${SAFE}px ${RIGHT}px ${SAFE * 1.4}px 80px` }}>
+      {topic ? <div style={{ position: "absolute", left: 80, right: RIGHT, top: SAFE + 10, fontFamily: SYS, fontWeight: 600, fontSize: 46, lineHeight: 1.2, color: l.sub }}>{topic}</div> : null}
       {f.icon ? (
         <div style={{ width: 300, height: 300, borderRadius: 76, background: l.card, color: l.cardInk, display: "flex", alignItems: "center", justifyContent: "center", marginBottom: 64, transform: "rotate(-4deg)", boxShadow: "0 24px 60px rgba(0,0,0,0.18)" }}><Icon name={f.icon} size={176} /></div>
       ) : null}
       <div style={{ display: "flex", alignItems: "center", gap: 24, marginBottom: 40 }}>
         {f.n ? <div style={{ width: 118, height: 118, borderRadius: 59, background: l.accent, color: l.accentInk, display: "flex", alignItems: "center", justifyContent: "center", fontFamily: l.heading, fontWeight: l.weight, fontSize: 64, lineHeight: 1 }}>{f.n}</div> : null}
-        {f.best ? <div style={{ fontFamily: SYS, fontWeight: 700, fontSize: 40, color: l.sub }}>the best one</div> : null}
+        {f.n || f.best ? <div style={{ fontFamily: SYS, fontWeight: 700, fontSize: 44, color: l.sub }}>{f.best ? "the best one" : "of 4"}</div> : null}
       </div>
       <div style={{ ...head(l, long ? 92 : 112), textWrap: "balance" } as React.CSSProperties}>{f.text}</div>
       {f.line ? <div style={{ marginTop: 44, fontFamily: SYS, fontSize: 48, lineHeight: 1.35, color: l.sub }}>{f.line}</div> : null}
@@ -965,6 +973,7 @@ export const Post: React.FC<{ post: PostSpec }> = ({ post }) => {
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
       <ThemeProvider value={theme()}>
+      <TopicContext.Provider value={post.topic}>
       <FontsReady>
         {post.frames.map((f, i) => {
           const frames = sec(secondsOf(f));
@@ -979,6 +988,7 @@ export const Post: React.FC<{ post: PostSpec }> = ({ post }) => {
           );
         })}
       </FontsReady>
+      </TopicContext.Provider>
       </ThemeProvider>
     </AbsoluteFill>
   );
