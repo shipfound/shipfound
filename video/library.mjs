@@ -48,6 +48,9 @@ const short = (v, max, what) => {
 const entry = catalog.ads.find((a) => a.id === spec.ad);
 if (!entry || entry.made !== "library.mjs") problems.push(`No ad "${spec.ad}" that this script makes (library/library.json).`);
 if (!["web", "app"].includes(spec.side)) problems.push('side is "web" (ends on the site) or "app" (ends on the App Store).');
+for (const [k, what] of [["buyer", "who sees it"], ["moment", "the ordinary scene it opens on"], ["cost", "what that moment does to them"], ["change", "what is different with the product"], ["from", "where you read it"]]) {
+  if (words(spec.context?.[k]) < 2) problems.push(`context.${k} is missing: ${what}. Write the buyer's moment before the ad's words (routines/video.md, "The moment first").`);
+}
 short(spec.hook?.line, 8, "hook.line");
 short(spec.hook?.turn, 4, "hook.turn");
 short(spec.hook?.nothing, 3, "hook.nothing");
@@ -144,6 +147,16 @@ const props = (name, p) => {
 
 run("npx", ["remotion", "still", `${spec.ad}-sheet`, "out/library-sheet.png", props("sheet", { id: spec.ad, spec })]);
 if (has("check")) {
+  // The moment beside the words made from it: each pair has to say the same thing.
+  const flat = (v) => String(v).replace(/\*/g, "").replace(/\n/g, " ");
+  console.log(`
+moment  ${spec.context.moment}
+  hook    ${flat(spec.hook.line)} ${flat(spec.hook.turn)}
+cost    ${spec.context.cost}
+  shown   ${flat(spec.hook.nothing)}
+change  ${spec.context.change}
+  scenes  ${spec.scenes.map((s) => flat(s.caption)).join(" / ")}
+  end     ${flat(spec.all)} ${flat(spec.end.line)}`);
   console.log(`\nLook at out/library-sheet.png (a frame every half second, ${total} seconds) before rendering.`);
   process.exit(0);
 }

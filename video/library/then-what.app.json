@@ -1,13 +1,20 @@
 {
   "ad": "then-what",
   "side": "app",
+  "context": {
+    "buyer": "someone who bought running shoes to finally start",
+    "moment": "The new shoes stand by the door, still clean",
+    "cost": "Another week on the couch, and they feel it",
+    "change": "They are out running, and it gets easier every week",
+    "from": "Example. Name the review, post, angle or page you read it in"
+  },
   "product": "Acme Run",
   "label": "Acme Run",
-  "hook": { "line": "You bought\n*running shoes.*", "turn": "Then what?", "cheer": "New pair!", "nothing": "0 runs", "picture": { "kind": "image", "image": "screens/before.png", "frame": "phone" } },
+  "hook": { "line": "You bought\n*running shoes.*", "turn": "Then what?", "cheer": "New pair!", "nothing": "Still clean", "picture": { "kind": "image", "image": "screens/before.png", "frame": "phone" } },
   "open": { "line": "Open Acme Run.", "tile": "Your\nshoes", "sticker": "First plan free" },
   "scenes": [
-    { "kind": "screen", "name": "Plan", "icon": "map", "caption": "Get a plan.", "image": "screens/home.png", "tap": { "x": 0.5, "y": 0.6 }, "then": "screens/plan.png", "stickers": ["Ready in seconds"] },
-    { "kind": "screen", "name": "Coach", "icon": "chat", "caption": "Hear when to slow down.", "image": "screens/run.png", "stickers": ["Any pace"] },
+    { "kind": "screen", "name": "Plan", "icon": "map", "caption": "You know what to do today.", "image": "screens/home.png", "tap": { "x": 0.5, "y": 0.6 }, "then": "screens/plan.png", "stickers": ["Ready in seconds"] },
+    { "kind": "screen", "name": "Coach", "icon": "chat", "caption": "Someone runs it with you.", "image": "screens/run.png", "stickers": ["Any pace"] },
     { "kind": "screen", "name": "Progress", "icon": "chart", "caption": "Watch it add up.", "image": "screens/week.png", "stickers": ["Every week"] }
   ],
   "run": [

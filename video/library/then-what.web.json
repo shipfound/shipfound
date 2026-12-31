@@ -1,6 +1,13 @@
 {
   "ad": "then-what",
   "side": "web",
+  "context": {
+    "buyer": "someone who just opened an online store on their own",
+    "moment": "The store is live, they refresh the orders page all evening",
+    "cost": "The work of months sits there and nobody comes",
+    "change": "People find it, ask, and buy",
+    "from": "Example. Name the review, post, angle or page you read it in"
+  },
   "product": "Acme",
   "label": "acme.com",
   "hook": {

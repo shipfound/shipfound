@@ -133,7 +133,7 @@ const Videos: React.FC<{ labels?: string[]; still?: boolean }> = ({ labels = [],
           <div key={n} style={{ position: "absolute", left: 0, right: 0, top: (n - pos) * H, height: H + 1, background: `linear-gradient(200deg, ${mix(bg, "#ffffff", 0.18)}, ${mix(bg, "#000000", 0.25)})`, color: "#fff" }}>
             <div style={{ position: "absolute", left: 0, right: 0, top: 240, display: "flex", justifyContent: "center" }}><Icon name="play" size={190} color="rgba(255,255,255,0.92)" /></div>
             <div style={{ position: "absolute", right: 24, top: 450, display: "flex", flexDirection: "column", gap: 26 }}>{["heart", "chat", "send"].map((i) => <Icon key={i} name={i} size={54} color="#fff" />)}</div>
-            {labels.length ? <div style={{ position: "absolute", left: 28, bottom: 240, width: 320, font: `700 38px/1.12 ${fonts.body}` }}>{labels[n % labels.length]}</div> : null}
+            {labels.length && !still ? <div style={{ position: "absolute", left: 28, bottom: 240, width: 320, font: `700 38px/1.12 ${fonts.body}` }}>{labels[n % labels.length]}</div> : null}
           </div>
         );
       })}
@@ -164,7 +164,7 @@ const Hook: React.FC<{ s: ThenWhatSpec }> = ({ s }) => {
         <Heading text={beat ? s.hook.turn : s.hook.line} w={940} h={310} max={beat ? 190 : 140} color={t.on(bg)} mark={beat ? t.on(bg) : t.pop(bg)} line={0.98} />
       </div>
       <div style={{ position: "absolute", left: 60, width: 960, top: tall ? 400 : 396, transform: `scale(${out(f, 0, 8, 0.96, 1) * (beat ? 0.94 + 0.06 * k : 1)}) rotate(${beat ? -2.5 * k : 0}deg)` }}><PictureOf p={s.hook.picture} /></div>
-      {!beat && s.hook.cheer ? <Sticker text={s.hook.cheer} at={30} x={690} y={tall ? 470 : 344} w={380} h={118} bg={t.accent} turn={7} max={72} /> : null}
+      {!beat && s.hook.cheer ? <Sticker text={s.hook.cheer} at={30} x={tall ? 650 : 690} y={tall ? 470 : 344} w={380} h={118} bg={t.accent} turn={7} max={72} /> : null}
       {!beat && s.hook.cheer ? <Burst at={30} x={860} y={410} seed="live" n={22} spread={460} life={18} /> : null}
       <Sticker text={s.hook.nothing} at={TURN + 15} x={tall ? 190 : 60} y={tall ? 800 : 860} w={tall ? 700 : 660} h={180} bg={contrastTo(t.ink, bg, t.paper)} />
     </>

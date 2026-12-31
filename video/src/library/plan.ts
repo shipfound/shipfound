@@ -41,9 +41,24 @@ export type SceneSpec =
   /** One of the product's own screens, large: public/<image>. A tap (0 to 1 across and down the screen) can turn it into `then`. */
   | (SceneBase & { kind: "screen"; image: string; frame?: "phone" | "browser"; url?: string; top?: number; tap?: { x: number; y: number }; then?: string; stickers?: string[] });
 
+/** The buyer's moment, written before any word of the ad and never drawn. The hook is its moment, `nothing` its cost, each scene and the end its change. */
+export interface Context {
+  /** Who sees the ad: "a freelancer who sends their own invoices". */
+  buyer: string;
+  /** The ordinary scene the ad opens on, as they would tell it: where they are, what is on the screen, what is said. */
+  moment: string;
+  /** What that moment does to them or to someone they care about, in feelings or life, never "they lack our feature". */
+  cost: string;
+  /** What is different once they have the product, in the same terms as the cost. */
+  change: string;
+  /** Where this was read: a review, a post, an ad angle, the landing page, or the founder's own words. */
+  from: string;
+}
+
 export interface ThenWhatSpec {
   ad: "then-what";
   side: Side;
+  context: Context;
   product: string;
   /** The site without https (web) or the app's name as people search for it (app). Always on screen. */
   label: string;
