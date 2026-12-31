@@ -23,7 +23,7 @@ Input: optional URLs the founder wants indexed.
 
 ## Bing, connected
 
-With the founder's Bing Webmaster API key, Shipfound reads which of the site's main pages Bing has (home and the pages Shipfound shipped, ten at most) once a day, and grow names the ones it does not. ChatGPT search reads Bing's index.
+With the founder's Bing Webmaster API key, Shipfound reads which of the site's main pages Bing has (home and the pages Shipfound shipped, ten at most) once a day, and grow names the ones it does not. Copilot answers from Bing's index, and ChatGPT search may use other engines' results.
 
 - **Connect, once.** Ask the founder to open Bing Webmaster Tools, Settings, API access, make a key and paste it here. Never type it into a page for them, and never copy it out of the page yourself. Call `bing_connect` with it (free): it checks the key with Bing and that the site is verified in that account, and stores it encrypted.
 - **Read.** `index_status` (free) reads Bing now and lists the pages it does not have. A page counts as in Bing when Bing crawled it and got a 2xx: Bing's API shows nothing nearer to "indexed".

@@ -219,6 +219,8 @@ const NOT_TOOLS = new Set([
   "coming_back",
   "page_changed",
   "comparison_titles",
+  "page_types",
+  "tested_idea",
   // crm.md: the facts an email fills in per person
   "first_name",
   "signed_up",
