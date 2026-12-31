@@ -30,7 +30,15 @@
 // of `base`): the logo as the site header shows it (a transparent PNG;
 // "logo": "<selector>" when it picks the wrong element), the font files its
 // headings and body text use, and its background, text, muted and accent
-// colors.
+// colors. Also the square mark (the touch icon), the other strong colors its
+// pages use, its buttons' corners and its headings' letter spacing: what the
+// ad library (src/library/) dresses an ad in.
+//
+// An iOS app: "brand": { "app": "<App Store id>" } reads its icon and the
+// icon's colors from the App Store (add "country" when it is not sold in the
+// US). With a landing page too ("url"), the page gives the fonts and colors
+// and the store the icon. With no page, fonts are not in the store: take them
+// from the app's own source, into public/brand/ and brand.json.
 //
 // Writes public/brand/ (brand.json, logo.png and the fonts), which the video
 // uses, and ref/<name>.png and ref/<name>.txt (the screen's text), which the
@@ -66,13 +74,88 @@ const covers = (range, cp) =>
     return cp >= lo && cp <= hi;
   });
 
+const channels = (c) => (c.startsWith("#") ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : c.match(/\d+/g).slice(0, 3).map(Number));
+/** Colors in order, without near doubles, at most six. */
+const distinct = (list) => {
+  const out = [];
+  for (const c of list) if (out.every((o) => Math.hypot(...channels(o).map((v, i) => v - channels(c)[i])) > 60)) out.push(c);
+  return out.slice(0, 6);
+};
+
+/** The square mark as public/brand/mark.png, and its strong colors by how much of it they cover. */
+async function saveMark(p, brand, href) {
+  const r = await p.request.get(href).catch(() => null);
+  if (!r?.ok()) return;
+  const type = (r.headers()["content-type"] ?? "image/png").split(";")[0];
+  const q = await p.context().newPage();
+  try {
+    const got = await q.evaluate(async (src) => {
+      const img = new Image();
+      img.src = src;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = c.height = 512;
+      const x = c.getContext("2d");
+      x.drawImage(img, 0, 0, 512, 512);
+      const d = x.getImageData(0, 0, 512, 512).data;
+      const seen = new Map();
+      for (let i = 0; i < d.length; i += 16) {
+        const [r, g, b, a] = [d[i], d[i + 1], d[i + 2], d[i + 3]];
+        const hi = Math.max(r, g, b);
+        if (a < 200 || hi < 60 || (hi - Math.min(r, g, b)) / hi < 0.35) continue;
+        const key = [r, g, b].map((v) => v >> 5).join();
+        const s = seen.get(key) ?? [0, 0, 0, 0];
+        s[0] += r; s[1] += g; s[2] += b; s[3] += 1;
+        seen.set(key, s);
+      }
+      const total = (512 * 512) / 4;
+      // A mark with see-through ground (letters, a symbol) goes on white with room around it: on a dark scene it would vanish.
+      let solid = 0;
+      for (let i = 3; i < d.length; i += 16) solid += d[i] > 200 ? 1 : 0;
+      if (solid < total * 0.75) {
+        x.fillStyle = "#ffffff";
+        x.fillRect(0, 0, 512, 512);
+        x.drawImage(img, 56, 56, 400, 400);
+      }
+      return { png: c.toDataURL("image/png"), square: Math.abs(img.naturalWidth - img.naturalHeight) <= 2, colors: [...seen.values()].filter((s) => s[3] > total * 0.015).sort((m, n) => n[3] - m[3]).map((s) => "#" + s.slice(0, 3).map((v) => Math.round(v / s[3]).toString(16).padStart(2, "0")).join("")) };
+    }, `data:${type};base64,${(await r.body()).toString("base64")}`);
+    if (!got.square) return;
+    writeFileSync(`${BRAND}/mark.png`, Buffer.from(got.png.split(",")[1], "base64"));
+    brand.mark = "brand/mark.png";
+    brand.palette = distinct([...brand.palette, ...got.colors]);
+  } catch {
+    // An icon the browser cannot draw: the ad shows the product's first letter instead.
+  } finally {
+    await q.close();
+  }
+}
+
+/** An iOS app's icon and name from the App Store. `whole`: also its colors, when there is no landing page to read them from. */
+async function readStore(p, brand, whole = true) {
+  const r = await p.request.get(`https://itunes.apple.com/lookup?id=${encodeURIComponent(spec.brand.app)}&country=${encodeURIComponent(spec.brand.country ?? "us")}`);
+  const app = r.ok() ? (await r.json()).results?.[0] : null;
+  if (!app) throw new Error(`No app ${spec.brand.app} on the App Store${spec.brand.country ? ` in ${spec.brand.country}` : " in the US; set brand.country"}`);
+  brand.app = { id: String(spec.brand.app), name: app.trackName };
+  await saveMark(p, brand, app.artworkUrl512 ?? app.artworkUrl100);
+  if (!whole) return;
+  const [accent] = brand.palette;
+  if (accent) brand.colors = { bg: "#ffffff", fg: "#17181a", accent, accentFg: "#ffffff" };
+  // iOS buttons are round, and the store shows no font.
+  brand.round = 0.8;
+}
+
 /** The landing page's logo, fonts and colors, into public/brand/. */
 async function readBrand() {
-  const site = spec.brand?.url ?? new URL("/", spec.base).toString();
+  const appOnly = Boolean(spec.brand?.app && !spec.brand.url);
+  const site = appOnly ? `https://apps.apple.com/app/id${spec.brand.app}` : (spec.brand?.url ?? new URL("/", spec.base).toString());
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 4, colorScheme: spec.colorScheme ?? "light" });
   const p = await ctx.newPage();
-  const brand = { site, colors: {}, fonts: {}, logo: null };
+  const brand = { site, colors: {}, fonts: {}, logo: null, mark: null, palette: [] };
   try {
+    if (appOnly) {
+      await readStore(p, brand);
+      return;
+    }
     await p.goto(site, { waitUntil: "networkidle", timeout: 45_000 });
     await p.evaluate(() => document.fonts.ready);
 
@@ -87,6 +170,22 @@ async function readBrand() {
       const h1 = document.querySelector("h1");
       const para = [...document.querySelectorAll("main p, p")].find(visible);
       const cta = [...document.querySelectorAll("main a, main button, header a, a, button")].find((e) => visible(e) && !clear(getComputedStyle(e).backgroundColor) && getComputedStyle(e).backgroundColor !== bg);
+      // The strong colors of the page's own blocks, by the area they cover: grounds, buttons and bands, never a photo's.
+      const area = new Map();
+      for (const e of document.querySelectorAll("body *")) {
+        const c = getComputedStyle(e).backgroundColor;
+        const m = /rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/.exec(c);
+        if (!m || (m[4] !== undefined && Number(m[4]) < 0.9)) continue;
+        const v = [1, 2, 3].map((i) => Number(m[i]));
+        const hi = Math.max(...v);
+        if (hi < 60 || (hi - Math.min(...v)) / hi < 0.35) continue;
+        const r = e.getBoundingClientRect();
+        const key = `rgb(${v.join(", ")})`;
+        area.set(key, (area.get(key) ?? 0) + r.width * r.height);
+      }
+      const spacing = h1 ? parseFloat(getComputedStyle(h1).letterSpacing) / parseFloat(getComputedStyle(h1).fontSize) : NaN;
+      const corner = cta ? parseFloat(getComputedStyle(cta).borderTopLeftRadius) / (cta.getBoundingClientRect().height / 2) : NaN;
+      const icons = [...document.querySelectorAll('link[rel="apple-touch-icon"], link[rel="apple-touch-icon-precomposed"], link[rel~="icon"]')].map((l) => ({ href: l.href, touch: l.rel.startsWith("apple"), size: parseInt(l.getAttribute("sizes") ?? "", 10) || (/svg/.test(l.type + l.href) ? 512 : 0) }));
       const family = (e) => (e ? getComputedStyle(e).fontFamily.split(",")[0].trim().replace(/^["']|["']$/g, "") : null);
       return {
         colors: {
@@ -101,9 +200,19 @@ async function readBrand() {
         weights: { heading: h1 ? getComputedStyle(h1).fontWeight : "700", body: para ? getComputedStyle(para).fontWeight : "400" },
         sheets: [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => l.href),
         inline: [...document.querySelectorAll("style")].map((s) => s.textContent ?? ""),
+        palette: [...area].filter(([, a]) => a > 1500).sort((a, b) => b[1] - a[1]).map(([c]) => c),
+        track: Number.isFinite(spacing) ? Math.round(spacing * 1000) / 1000 : 0,
+        round: Number.isFinite(corner) ? Math.round(Math.min(1, corner) * 100) / 100 : null,
+        icon: icons.sort((a, b) => Number(b.touch) - Number(a.touch) || b.size - a.size)[0]?.href ?? null,
       };
     });
     brand.colors = Object.fromEntries(Object.entries(found.colors).filter(([, v]) => v));
+    brand.track = found.track;
+    if (found.round !== null) brand.round = found.round;
+    if (spec.brand?.app) await readStore(p, brand, false);
+    else if (found.icon) await saveMark(p, brand, found.icon);
+    // The mark's colors lead: they are the brand even when the page is mostly black on white.
+    brand.palette = distinct([...brand.palette, ...found.palette]);
 
     // Every @font-face the page loads, from its stylesheets and inline styles.
     const css = [...found.inline.map((text) => ({ text, base: site }))];
@@ -155,10 +264,10 @@ async function readBrand() {
     }
   } finally {
     await ctx.close();
+    writeFileSync(`${BRAND}/brand.json`, JSON.stringify(brand, null, 2));
   }
-  writeFileSync(`${BRAND}/brand.json`, JSON.stringify(brand, null, 2));
   const f = brand.fonts;
-  console.log(`brand from ${site}: logo ${brand.logo ? `${Math.round(brand.logo.width)}x${Math.round(brand.logo.height)}` : "not found"}, heading font ${f.heading?.family ?? "not found"} (${f.heading?.files.length ?? 0} files), body font ${f.body?.family ?? "not found"}, colors ${JSON.stringify(brand.colors)}`);
+  console.log(`brand from ${site}: logo ${brand.logo ? `${Math.round(brand.logo.width)}x${Math.round(brand.logo.height)}` : "not found"}, heading font ${f.heading?.family ?? "not found"} (${f.heading?.files.length ?? 0} files), body font ${f.body?.family ?? "not found"}, colors ${JSON.stringify(brand.colors)}, mark ${brand.mark ?? "not found"}, other colors ${brand.palette.join(", ") || "none"}`);
 }
 
 const context = await browser.newContext({ viewport, deviceScaleFactor: 2, colorScheme: spec.colorScheme ?? "light", reducedMotion: "reduce" });

@@ -1,0 +1,58 @@
+{
+  "note": "The ads in the library. Each is a structure and a pace; the words, screens, colors, fonts and mark are always the product's. sides: which products it can sell (web ends on the site, app on the App Store). A new ad joins only once the founder of the kit approved it.",
+  "ads": [
+    {
+      "id": "then-what",
+      "name": "Then what?",
+      "sides": ["web", "app"],
+      "about": "The buyer did the first part, the question lands with what they have to show for it, and the product answers: one step to start, three things it does, six more in four seconds, where to get it.",
+      "suits": "A product that does several things for a buyer who already made or got something and is stuck after it.",
+      "not": "A product that does one thing: the six quick cards would be padding.",
+      "seconds": 26,
+      "needs": "Three things it does, six more in a word or two, a real free or first step. An app: four to six of its own screens from a demo account.",
+      "shapes": ["vertical", "portrait", "square"],
+      "sound": "optional",
+      "made": "library.mjs",
+      "examples": { "web": "library/then-what.web.json", "app": "library/then-what.app.json" }
+    },
+    {
+      "id": "product-screens",
+      "name": "The product at work",
+      "sides": ["web", "app"],
+      "about": "The hook on a plain card, one or two screens of what the buyer gets, one of the single step they take, the end card.",
+      "suits": "A product with one clear job whose screen shows the result on its own.",
+      "not": "A product whose result is not on a screen.",
+      "seconds": 18,
+      "needs": "Two or three screens rebuilt in src/scenes/.",
+      "shapes": ["square", "portrait", "vertical"],
+      "sound": "none",
+      "made": "ads.mjs"
+    },
+    {
+      "id": "presenter",
+      "name": "The AI presenter",
+      "sides": ["web", "app"],
+      "about": "An AI presenter talks to the camera with the product's real screens beside them.",
+      "suits": "TikTok and Reels, and a product that is easier said than shown.",
+      "not": "A buyer who distrusts a face selling to them.",
+      "seconds": 15,
+      "needs": "The ugc routine; it is generated and priced, asked for first.",
+      "shapes": ["vertical", "portrait"],
+      "sound": "its own voice",
+      "made": "ugc.mjs"
+    },
+    {
+      "id": "post",
+      "name": "A post, no video",
+      "sides": ["web"],
+      "about": "A title and a body that read like a person posting to a community.",
+      "suits": "Reddit, for buyers who read particular communities.",
+      "not": "A product whose point is how it looks.",
+      "seconds": 0,
+      "needs": "Words only (the boost routine, a Reddit post ad).",
+      "shapes": [],
+      "sound": "none",
+      "made": "boost"
+    }
+  ]
+}
