@@ -22,7 +22,7 @@ Input, optional: `read` (step 6 only).
 3. Add one small helper in the product's server, in its language and framework, the way references/tracking.md adds the crawler beacon: it posts fire-and-forget to `POST ${TRACKER}/t/u` with the header `x-shipfound-secret: <SHIPFOUND_SECRET>` and the JSON body `{ k: <site key>, events: [{ user, event, ts?, email?, name?, ip?, ua?, value?, props? }] }`, up to 100 events a call; it gives up after 800 ms, never throws, and never blocks the request. The secret comes from the server's environment, never the code or the browser.
    - `user`: the product's own id for the person (never the email as the id).
    - `event`: `signup`, `signin`, `paid`, or the action's own name.
-   - `ip` and `ua`: the person's IP and user agent on that request (behind a proxy or CDN, the client IP the platform forwards, as the request sees it), on signup above all: they let Shipfound find the visit the person came from without a cookie. Neither is stored.
+   - `ip` and `ua`: the person's IP and user agent on that request (behind a proxy or CDN, the client IP the platform forwards, as the request sees it), on signup above all: they let Shipfound find the visit the person came from without a cookie, and show the country and device they signed up from. Neither is stored.
    - `email` and `name` when the code has them: they show in the founder's Users page only.
    - `value`: cents, on `paid`, and on any action that costs the person money (a product paid by use: what that action cost them).
    - `props`: a few small facts about the action (a plan, a count), never personal data or secrets.
