@@ -7,7 +7,7 @@ What makes it different from bulk email, and why it is allowed (SKILL.md hard li
 - One person at a time, started by what they did, at most one email every 2 days across every sequence (the founder can change the gap on the CRM page), and every email has the stop link and one-click unsubscribe.
 - The founder approves each sequence, its exact emails, once. Shipfound sends only what they approved.
 - An email whose reason this person does not have (no finding, no buyer, no job) is never sent to them. Nothing is padded.
-- Half the people are held out by their id, so the sequence is judged against people who got nothing.
+- Half the people are held out by their id, so the sequence is judged against people who got nothing. The one exception is Shipfound's own free credit reminder (`credit_ending`), which goes to everyone whose credit is about to expire.
 
 ## 1. Take stock of what is in place (once, and again when the code changes)
 
@@ -34,7 +34,7 @@ Ask which one to write. One sequence at a time.
 
 Start from the suggestion's draft (`steps`) and rewrite it with `notes_voice`'s summary: short, plain, positive, one reason to come back, one link. Rules:
 - 1 to 4 emails, 24 hours at least between them. The first one's delay is the trigger's.
-- Facts in `{{ }}` are filled per person: `first_name`, `product`, `did`, `signed_up`, `last_seen`, and for Shipfound's own product `site`, `finding`, `buyer`, `job`. Use only the facts the suggestion lists. An email that names `finding`, `buyer` or `job` is sent only to people who have the real one.
+- Facts in `{{ }}` are filled per person: `first_name`, `product`, `did`, `signed_up`, `last_seen`, and for Shipfound's own product `site`, `finding`, `buyer`, `job`, and in the free credit reminder `credit_left` and `credit_ends`. Use only the facts the suggestion lists. An email that names `finding`, `buyer` or `job` is sent only to people who have the real one.
 - `note` design for a personal email from the founder; `card` when it carries a highlight (a buyer's own words with the link, a finding, a job done).
 - No stop line of your own: every email gets the footer and one-click unsubscribe.
 - Never invent numbers, testimonials or urgency. Outcome-led, no hedges.
