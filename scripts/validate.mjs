@@ -166,6 +166,7 @@ const TOOLS = {
   boost_results: 0,
   ad_angles: 9, // a read of peers' ads, said in the line; a read under 14 days old is free
   boost_check: 0,
+  boost_countries: 0,
   boost_change: 0,
   bullseye_plan: 0,
   bullseye_add: 0,
@@ -268,6 +269,9 @@ const NOT_TOOLS = new Set([
   "in_app_review",
   // fields in tool results
   "credits_ask",
+  "credit_ending",
+  "credit_ends",
+  "credit_left",
   "balance_ask",
   // boost_results verdict kinds
   "lost_after_click",
